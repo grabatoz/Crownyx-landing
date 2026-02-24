@@ -1,0 +1,200 @@
+{
+  "nav": {
+    "menu": "Menu",
+    "home": "Home",
+    "products": "Products",
+    "catalogue": "Catalogue",
+    "features": "Features",
+    "about": "About",
+    "contact": "Contact",
+    "getStarted": "Get Started",
+    "search": "Search products..."
+  },
+  "common": {
+    "loading": "Loading...",
+    "back": "Back",
+    "backToProducts": "Back to Products",
+    "buyNow": "Buy Now",
+    "viewDetails": "View Details",
+    "learnMore": "Learn More",
+    "exploreProduct": "Explore Product",
+    "downloadBrochure": "Download Brochure",
+    "viewAllProducts": "View All Products",
+    "save": "Save",
+    "off": "OFF",
+    "reviews": "reviews",
+    "outOf": "out of",
+    "basedOn": "Based on",
+    "products": "products",
+    "acrossAllCategories": "products across all categories",
+    "backToTop": "Back to Top"
+  },
+  "hero": {
+    "exploreProduct": "Explore Product",
+    "learnMore": "Learn More"
+  },
+  "productShowcase": {
+    "productSpecifications": "Product Specifications",
+    "keyHighlights": "Key Highlights",
+    "viewFullDetails": "View Full Details"
+  },
+  "features": {
+    "title": "Why Choose Our Products",
+    "subtitle": "Discover what makes our products stand out from the competition",
+    "contactSales": "Contact Sales"
+  },
+  "productCatalogue": {
+    "title": "Our Product Catalogue",
+    "subtitle": "Explore our wide range of technology products and accessories",
+    "exploreCollection": "Explore Collection",
+    "viewFullCatalogue": "View Full Catalogue"
+  },
+  "productGrid": {
+    "title": "Our Product Range",
+    "subtitle": "Explore our complete collection of premium products",
+    "learnMore": "Learn More"
+  },
+  "productDetail": {
+    "productDescription": "Product Description",
+    "keySpecifications": "Key Specifications",
+    "detailedSpecifications": "Detailed Specifications",
+    "keyFeatures": "Key Features",
+    "productFeatures": "Product Features",
+    "customerReviews": "Customer Reviews",
+    "verifiedPurchase": "Verified Purchase",
+    "helpful": "Helpful",
+    "report": "Report",
+    "requestQuote": "Request Quote"
+  },
+  "reviewsCarousel": {
+    "sectionLabel": "Reviews",
+    "title": "What Our Customers Say",
+    "subtitle": "Real reviews from real customers"
+  },
+  "catalogue": {
+    "sectionTitle": "Our Catalogues",
+    "sectionSubtitle": "Explore our product catalogues",
+    "fullCatalogue": "Full Product Catalogue",
+    "back": "Back",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "allProducts": "All Products",
+    "iphoneCoversCases": "iPhone Covers & Cases",
+    "adapters": "Adapters",
+    "chargers": "Chargers",
+    "batteryBank": "Battery Bank",
+    "hdmiCables": "HDMI Cables",
+    "gamingMouse": "Gaming Mouse",
+    "products": "products",
+    "viewDetails": "View Details"
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Get in touch with us. We're here to help and answer any questions you might have.",
+    "sendMessage": "Send us a Message",
+    "thankYou": "Thank you! Your message has been sent successfully. We'll get back to you soon.",
+    "fullName": "Full Name",
+    "emailAddress": "Email Address",
+    "phoneNumber": "Phone Number",
+    "subject": "Subject",
+    "message": "Message",
+    "sending": "Sending...",
+    "sendMessageButton": "Send Message",
+    "getInTouch": "Get in Touch",
+    "phone": "Phone",
+    "email": "Email",
+    "location": "Location",
+    "ourOffices": "Our Offices",
+    "headOffice": "Head Office",
+    "experienceCentre": "Experience Centre",
+    "branch2": "Branch 2"
+  },
+  "footer": {
+    "quickLinks": "Quick Links",
+    "aboutUs": "About Us",
+    "contact": "Contact",
+    "allRightsReserved": "All rights reserved."
+  },
+  "notFound": {
+    "title": "Page Not Found",
+    "message": "Sorry, we couldn't find the page you're looking for. The page might have been moved, deleted, or the URL might be incorrect.",
+    "goToHomepage": "Go to Homepage",
+    "goBack": "Go Back",
+    "youMightBeLookingFor": "You might be looking for:"
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "Your trusted partner in technology and innovation",
+    "story": {
+      "title": "Our Story",
+      "paragraph1": "Crown Excel Trading LLC was founded with a vision to revolutionize the technology market in Dubai and beyond. We started as a small team with big dreams, committed to bringing the latest and most innovative technology products to our customers.",
+      "paragraph2": "Over the years, we have grown into a leading technology distributor, serving thousands of satisfied customers across the region. Our commitment to quality, customer service, and innovation has made us a trusted name in the industry.",
+      "paragraph3": "Today, we continue to expand our product range, enhance our services, and build lasting relationships with our customers and partners."
+    },
+    "stats": {
+      "years": "Years of Excellence"
+    },
+    "timeline": {
+      "title": "Our Journey",
+      "subtitle": "Milestones that shaped our success",
+      "founded": {
+        "title": "Company Founded",
+        "description": "Started our journey with a mission to provide quality technology products to the Dubai market."
+      },
+      "expansion": {
+        "title": "Regional Expansion",
+        "description": "Expanded our operations across the UAE, establishing multiple locations and partnerships."
+      },
+      "innovation": {
+        "title": "Innovation Focus",
+        "description": "Introduced cutting-edge products and services, focusing on the latest technology trends."
+      },
+      "digital": {
+        "title": "Digital Transformation",
+        "description": "Launched our online platform and digital services to better serve our customers."
+      },
+      "leadership": {
+        "title": "Market Leadership",
+        "description": "Became a recognized leader in technology distribution with award-winning customer service."
+      },
+      "future": {
+        "title": "Future Vision",
+        "description": "Continuing to innovate and expand, with plans for new markets and enhanced services."
+      }
+    },
+    "values": {
+      "title": "Our Core Values",
+      "subtitle": "The principles that guide everything we do",
+      "excellence": {
+        "title": "Excellence",
+        "description": "We strive for excellence in every product, service, and interaction with our customers."
+      },
+      "integrity": {
+        "title": "Integrity",
+        "description": "Honesty and transparency are at the heart of all our business relationships."
+      },
+      "innovation": {
+        "title": "Innovation",
+        "description": "We embrace new technologies and innovative solutions to stay ahead of the curve."
+      },
+      "customer": {
+        "title": "Customer First",
+        "description": "Our customers are our priority, and their satisfaction drives everything we do."
+      }
+    },
+    "mission": {
+      "title": "Our Mission",
+      "description": "To provide exceptional technology products and services that empower businesses and individuals to achieve their goals, while maintaining the highest standards of quality and customer satisfaction."
+    },
+    "vision": {
+      "title": "Our Vision",
+      "description": "To be the leading technology partner in the region, recognized for innovation, reliability, and exceptional customer experience."
+    },
+    "cta": {
+      "title": "Join Us on Our Journey",
+      "description": "Whether you're looking for the latest technology products or seeking a reliable partner, we're here to help.",
+      "contact": "Contact Us",
+      "explore": "Explore Products"
+    }
+  }
+}
