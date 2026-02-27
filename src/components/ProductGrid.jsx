@@ -156,7 +156,7 @@ const ProductGrid = () => {
 
         <div className="mt-12 text-center">
           <button 
-            onClick={() => navigate('/catalogue')}
+            onClick={() => navigate('/products')}
             className="rounded-md bg-[#3b82f6] px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors"
           >
             {t('common.viewAllProducts')}

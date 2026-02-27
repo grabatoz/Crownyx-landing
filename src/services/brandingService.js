@@ -29,11 +29,31 @@ export function resolveLogoUrl(urlOrPath) {
   }
 }
 
-function normalizeFeature(raw, index) {
+function normalizeFeature(raw) {
   if (!raw || typeof raw !== 'object') return null
   const title = raw.title != null ? String(raw.title).trim() : ''
   const description = raw.description != null ? String(raw.description).trim() : ''
   return { title, description, icon: raw.icon != null ? String(raw.icon).trim() : '' }
+}
+
+const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+
+function normalizeStore(raw) {
+  if (!raw || typeof raw !== 'object') return null
+  const workingHours = raw.workingHours && typeof raw.workingHours === 'object'
+    ? Object.fromEntries(
+        DAY_KEYS.map((day) => [day, raw.workingHours[day] != null ? String(raw.workingHours[day]).trim() : '—'])
+      )
+    : {}
+  return {
+    brandName: raw.brandName != null ? String(raw.brandName).trim() : '',
+    logoUrl: raw.logoUrl != null ? String(raw.logoUrl).trim() : '',
+    locationName: raw.locationName != null ? String(raw.locationName).trim() : '',
+    address: raw.address != null ? String(raw.address).trim() : '',
+    directionsLink: raw.directionsLink != null ? String(raw.directionsLink).trim() : '',
+    phone: raw.phone != null ? String(raw.phone).trim() : '',
+    workingHours,
+  }
 }
 
 /**
@@ -72,8 +92,27 @@ export async function getPublicBranding() {
       (data.whyChooseSubtitle != null ? String(data.whyChooseSubtitle).trim() : '') ||
       (data.featuresSubtitle != null ? String(data.featuresSubtitle).trim() : '')
 
+    const rawStores = Array.isArray(data.stores) ? data.stores : []
+    const stores = rawStores.map(normalizeStore).filter((s) => s && (s.brandName || s.locationName))
+
+    const brochure = data.brochure != null ? String(data.brochure).trim() : ''
+    const contactAddress = (data.contactAddress != null ? String(data.contactAddress).trim() : '') ||
+      (data.address != null ? String(data.address).trim() : '') || null
+    const contactPhone = data.contactPhone != null ? String(data.contactPhone).trim() : null
+    const contactEmail = data.contactEmail != null ? String(data.contactEmail).trim() : null
+    const rawSocial = data.socialMedia && typeof data.socialMedia === 'object' ? data.socialMedia : {}
+    const socialMedia = {
+      facebook: rawSocial.facebook != null ? String(rawSocial.facebook).trim() : null,
+      linkedin: rawSocial.linkedin != null ? String(rawSocial.linkedin).trim() : null,
+      twitter: rawSocial.twitter != null ? String(rawSocial.twitter).trim() : null,
+    }
     return {
       logo: data.logo != null ? String(data.logo).trim() : '',
+      brochure: brochure ? brochure : null,
+      contactAddress,
+      contactPhone,
+      contactEmail,
+      socialMedia,
       navbarBackgroundType: data.navbarBackgroundType === 'gradient' ? 'gradient' : data.navbarBackgroundType === 'image' ? 'image' : 'solid',
       navbarBackgroundImage: data.navbarBackgroundImage != null ? String(data.navbarBackgroundImage).trim() : null,
       navbarBackgroundSolid: data.navbarBackgroundSolid != null ? String(data.navbarBackgroundSolid).trim() : '#ffffff',
@@ -82,6 +121,7 @@ export async function getPublicBranding() {
       featuresTitle,
       featuresSubtitle,
       features,
+      stores,
     }
   } catch {
     return null

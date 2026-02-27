@@ -1,0 +1,355 @@
+import { useState, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import Footer from './Footer'
+import AbstractBackground from './AbstractBackground'
+import AnimatedCard from './AnimatedCard'
+import { getProducts } from '../services/productService'
+
+const LIMIT = 20
+
+const ProductsPage = () => {
+  const { t, i18n } = useTranslation()
+  const isArabic = i18n.language === 'ar'
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const searchQuery = searchParams.get('search') || ''
+
+  const [viewMode, setViewMode] = useState('grid')
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [meta, setMeta] = useState(null)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    let cancelled = false
+    setLoading(true)
+
+    const params = { page: 1, limit: LIMIT }
+    if (searchQuery.trim()) params.search = searchQuery.trim()
+
+    getProducts(params)
+      .then((result) => {
+        if (cancelled) return
+        setProducts(result.data)
+        setMeta(result.meta)
+        setPage(1)
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProducts([])
+          setMeta(null)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    return () => { cancelled = true }
+  }, [searchQuery])
+
+  const loadMore = async () => {
+    if (!meta || page >= meta.totalPages) return
+    const nextPage = page + 1
+    try {
+      const params = { page: nextPage, limit: LIMIT }
+      if (searchQuery.trim()) params.search = searchQuery.trim()
+      const result = await getProducts(params)
+      setProducts((prev) => [...prev, ...result.data])
+      setMeta(result.meta)
+      setPage(nextPage)
+    } catch {
+      // silently fail
+    }
+  }
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('en-AE', {
+      style: 'currency',
+      currency: 'AED',
+      minimumFractionDigits: 2,
+    }).format(price)
+  }
+
+  const handleProductClick = (product) => {
+    if (product.hasDetailPage) {
+      navigate(`/product/${product.id}`)
+    } else if (product.ctaLink) {
+      window.location.href = product.ctaLink
+    } else {
+      window.location.href = 'https://www.crownexcel.ae/'
+    }
+  }
+
+  const getPrimaryImage = (product) => {
+    return product.image || product.images?.[0] || ''
+  }
+
+  if (loading && products.length === 0) {
+    return (
+      <div className="min-h-screen bg-white">
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-[#3b82f6] border-r-transparent mb-4" />
+            <p className="text-gray-600">{t('common.loading')}</p>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <main className="relative pt-8 pb-24 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+        <AbstractBackground variant="gradient" />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
+          {/* Header Section */}
+          <div className="mb-8 pt-12">
+            <button
+              onClick={() => navigate(-1)}
+              className={`mb-6 flex items-center text-gray-600 hover:text-gray-900 transition-colors ${isArabic ? 'flex-row-reverse' : ''}`}
+            >
+              <svg className={`h-5 w-5 ${isArabic ? 'ml-2 rotate-180' : 'mr-2'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              {t('common.back')}
+            </button>
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+              <div>
+                <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
+                  {t('productsPage.title')}
+                </h1>
+                {meta && (
+                  <p className="mt-2 text-lg text-gray-600">
+                    {meta.total} {t('catalogue.products')}
+                  </p>
+                )}
+              </div>
+
+              {/* View Toggle */}
+              <div className="mt-4 sm:mt-0 flex items-center gap-2 bg-white rounded-lg p-1 shadow-sm ring-1 ring-gray-900/5">
+                <button
+                  onClick={() => setViewMode('grid')}
+                  className={`p-2 rounded-md transition-colors ${
+                    viewMode === 'grid'
+                      ? 'bg-[#3b82f6] text-white'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                  aria-label={t('catalogue.gridView')}
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                  </svg>
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  className={`p-2 rounded-md transition-colors ${
+                    viewMode === 'list'
+                      ? 'bg-[#3b82f6] text-white'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                  aria-label={t('catalogue.listView')}
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* No Products */}
+          {products.length === 0 && (
+            <div className="text-center py-16">
+              <p className="text-lg text-gray-600">{t('productsPage.noProducts')}</p>
+            </div>
+          )}
+
+          {/* Products Grid View */}
+          {viewMode === 'grid' && products.length > 0 && (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product, index) => {
+                const originalPrice = product.price || 0
+                const discount = product.discount || 0
+                const discountedPrice = discount > 0
+                  ? originalPrice * (1 - discount / 100)
+                  : originalPrice
+
+                return (
+                  <AnimatedCard
+                    key={product.id}
+                    index={index}
+                    className="group relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-xl transition-all duration-300 cursor-pointer"
+                  >
+                    <div onClick={() => handleProductClick(product)}>
+                      {discount > 0 && (
+                        <div className="absolute top-4 right-4 z-10">
+                          <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
+                            -{discount}%
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="aspect-square overflow-hidden bg-gray-100">
+                        <img
+                          src={getPrimaryImage(product)}
+                          alt={product.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                        />
+                      </div>
+
+                      <div className="p-6">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
+                            {product.catalogue?.title || product.brand || ''}
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                          {product.name}
+                        </h3>
+
+                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                          {product.description}
+                        </p>
+
+                        <div className="mb-4">
+                          {discount > 0 && (
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-xs text-gray-500 line-through">
+                                {formatPrice(originalPrice)}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-2xl font-bold text-gray-900">
+                              {formatPrice(discountedPrice)}
+                            </span>
+                            {discount > 0 && (
+                              <span className="text-xs text-blue-600 font-semibold">
+                                Save {formatPrice(originalPrice - discountedPrice)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleProductClick(product)
+                          }}
+                          className="w-full rounded-md bg-[#3b82f6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors"
+                        >
+                          {t('catalogue.viewDetails')}
+                        </button>
+                      </div>
+                    </div>
+                  </AnimatedCard>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Products List View */}
+          {viewMode === 'list' && products.length > 0 && (
+            <div className="space-y-4">
+              {products.map((product, index) => {
+                const originalPrice = product.price || 0
+                const discount = product.discount || 0
+                const discountedPrice = discount > 0
+                  ? originalPrice * (1 - discount / 100)
+                  : originalPrice
+
+                return (
+                  <AnimatedCard
+                    key={product.id}
+                    index={index}
+                    className="group relative overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-lg transition-all duration-300 cursor-pointer"
+                  >
+                    <div onClick={() => handleProductClick(product)}>
+                      <div className="flex flex-col sm:flex-row">
+                        <div className="w-full sm:w-48 h-48 sm:h-auto overflow-hidden bg-gray-100 flex-shrink-0">
+                          <img
+                            src={getPrimaryImage(product)}
+                            alt={product.name}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                          />
+                        </div>
+
+                        <div className="flex-1 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
+                                {product.catalogue?.title || product.brand || ''}
+                              </span>
+                              {discount > 0 && (
+                                <span className="inline-flex items-center rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white">
+                                  -{discount}%
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                              {product.name}
+                            </h3>
+
+                            <p className="text-sm text-gray-600 mb-3">
+                              {product.description}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-col items-start sm:items-end gap-3 mt-4 sm:mt-0">
+                            <div className="text-right">
+                              {discount > 0 && (
+                                <p className="text-xs text-gray-500 line-through mb-1">
+                                  {formatPrice(originalPrice)}
+                                </p>
+                              )}
+                              <p className="text-2xl font-bold text-gray-900">
+                                {formatPrice(discountedPrice)}
+                              </p>
+                            </div>
+
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleProductClick(product)
+                              }}
+                              className="rounded-md bg-[#3b82f6] px-6 py-2 text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors"
+                            >
+                              {t('catalogue.viewDetails')}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </AnimatedCard>
+                )
+              })}
+            </div>
+          )}
+
+          {/* Load More */}
+          {meta && page < meta.totalPages && (
+            <div className="mt-12 text-center">
+              <button
+                onClick={loadMore}
+                className="inline-flex items-center rounded-md bg-white px-8 py-3 text-base font-semibold text-gray-900 shadow-sm ring-1 ring-gray-900/10 hover:bg-gray-50 transition-colors"
+              >
+                {t('productsPage.loadMore')}
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  )
+}
+
+export default ProductsPage

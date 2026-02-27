@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getCarouselSlides } from '../services/carouselService'
 import whiteBackground from '../assets/images/white-background.png'
@@ -12,8 +13,6 @@ const Hero = () => {
   const [isPaused, setIsPaused] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const intervalRef = useRef(null)
-  const headerRef = useRef(null)
-  const [headerVisible, setHeaderVisible] = useState(false)
 
   // Fetch carousel slides when the page loads
   useEffect(() => {
@@ -31,28 +30,6 @@ const Hero = () => {
         if (!cancelled) setLoading(false)
       })
     return () => { cancelled = true }
-  }, [])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setTimeout(() => setHeaderVisible(true), 50)
-        } else {
-          setHeaderVisible(false)
-        }
-      },
-      { threshold: 0.1 }
-    )
-    if (headerRef.current) {
-      const rect = headerRef.current.getBoundingClientRect()
-      const isInView = rect.top < window.innerHeight && rect.bottom > 0
-      if (isInView) setHeaderVisible(true)
-      observer.observe(headerRef.current)
-    }
-    return () => {
-      if (headerRef.current) observer.unobserve(headerRef.current)
-    }
   }, [])
 
   // Auto-advance: use interval only for image slides; video slides advance on video 'ended'
@@ -115,13 +92,13 @@ const Hero = () => {
         />
       )
     }
-    return <img src={slide.mediaUrl} alt={slide.title || 'Slide'} {...common} />
+    return <img src={slide.mediaUrl} alt={slide.title || t('common.slide')} {...common} />
   }
 
   if (loading && slides.length === 0) {
     return (
-      <section id="home" className="relative bg-gray-900 overflow-hidden h-[calc(100vh-8rem)] flex items-center justify-center">
-        <div className="text-white/70">Loading carousel...</div>
+      <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-[calc(100vh-8rem)] flex items-center justify-center">
+        <div className="text-white/70">{t('common.loadingCarousel')}</div>
       </section>
     )
   }
@@ -135,7 +112,7 @@ const Hero = () => {
   const mediaStyle = { filter: 'brightness(0.85)' }
 
   return (
-    <section id="home" className="relative bg-gray-900 overflow-hidden h-[calc(100vh-8rem)]" dir={isArabic ? 'rtl' : 'ltr'}>
+    <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-[calc(100vh-8rem)]" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="absolute inset-0 z-[1]">
         <img
           src={whiteBackground}
@@ -172,104 +149,110 @@ const Hero = () => {
         <div className="absolute inset-0 bg-black/20" />
       </div>
 
-      {slides.length > 1 && (() => {
-        const total = slides.length
-        const showPagination = total > 4
-        const getVisibleIndices = () => {
-          if (!showPagination) return slides.map((_, i) => i)
-          const indices = new Set([0, total - 1, currentSlideIndex - 1, currentSlideIndex, currentSlideIndex + 1])
-          return [...indices].filter((i) => i >= 0 && i < total).sort((a, b) => a - b)
-        }
-        const visible = getVisibleIndices()
-        const withEllipsis = []
-        visible.forEach((idx, i) => {
-          if (i > 0 && idx - visible[i - 1] > 1) withEllipsis.push('ellipsis')
-          withEllipsis.push(idx)
-        })
-        return (
-          <div
-            className={`absolute bottom-6 end-4 sm:end-6 lg:end-8 z-30 flex items-center gap-2 max-w-[280px] ${isArabic ? 'flex-row-reverse' : ''}`}
-            style={{ direction: isArabic ? 'rtl' : 'ltr' }}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            <button
-              onClick={goToPrevious}
-              className="flex-shrink-0 p-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-all group"
-              aria-label="Previous slide"
+      {/* Bottom area: content + carousel controls - stacks on mobile to prevent overlap */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 pr-4 sm:pr-6 lg:pr-8">
+        {/* Carousel controls - on mobile: below content (flex-col-reverse); on desktop: bottom-right */}
+        {slides.length > 1 && (() => {
+          const total = slides.length
+          const showPagination = total > 4
+          const getVisibleIndices = () => {
+            if (!showPagination) return slides.map((_, i) => i)
+            const indices = new Set([currentSlideIndex - 1, currentSlideIndex, currentSlideIndex + 1])
+            if (currentSlideIndex <= 1) indices.add(0)
+            return [...indices].filter((i) => i >= 0 && i < total).sort((a, b) => a - b)
+          }
+          const visible = getVisibleIndices()
+          const withEllipsis = []
+          visible.forEach((idx, i) => {
+            if (i > 0 && idx - visible[i - 1] > 1) withEllipsis.push('ellipsis')
+            withEllipsis.push(idx)
+          })
+          return (
+            <div
+              className={`flex-shrink-0 flex items-center justify-center sm:justify-end gap-3 max-w-full sm:max-w-[300px] ${isArabic ? 'flex-row-reverse' : ''}`}
+              style={{ direction: isArabic ? 'rtl' : 'ltr' }}
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
             >
-              <svg className="w-5 h-5 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <div className="flex items-center gap-1.5 min-w-0 flex-1 justify-center">
-              {showPagination
-                ? withEllipsis.map((item, i) =>
-                    item === 'ellipsis' ? (
-                      <span key={`e-${i}`} className="text-white/60 text-xs px-0.5">•••</span>
-                    ) : (
+              <button
+                onClick={goToPrevious}
+                className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label={t('common.previousSlide')}
+              >
+                <svg className={`w-5 h-5 text-[#B87333] group-hover:-translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <div className="flex items-center gap-2 min-w-0 flex-1 justify-center px-1 max-w-[200px] sm:max-w-none">
+                {showPagination
+                  ? withEllipsis.map((item, i) =>
+                      item === 'ellipsis' ? (
+                        <span key={`e-${i}`} className="text-white/70 text-sm">•••</span>
+                      ) : (
+                        <button
+                          key={slides[item]?.id ?? item}
+                          onClick={() => goToSlide(item)}
+                          className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
+                            item === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
+                          }`}
+                          aria-label={t('common.goToSlide', { num: item + 1 })}
+                        >
+                          {item === currentSlideIndex && (
+                            <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
+                          )}
+                        </button>
+                      )
+                    )
+                  : slides.map((_, index) => (
                       <button
-                        key={slides[item]?.id ?? item}
-                        onClick={() => goToSlide(item)}
-                        className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 ${
-                          item === currentSlideIndex ? 'w-8 bg-[#B87333]' : 'w-2 bg-white/50 hover:bg-white/75'
+                        key={slides[index]?.id ?? index}
+                        onClick={() => goToSlide(index)}
+                        className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
+                          index === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
                         }`}
-                        aria-label={`Go to slide ${item + 1}`}
+                        aria-label={t('common.goToSlide', { num: index + 1 })}
                       >
-                        {item === currentSlideIndex && (
+                        {index === currentSlideIndex && (
                           <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
                         )}
                       </button>
-                    )
-                  )
-                : slides.map((_, index) => (
-                    <button
-                      key={slides[index]?.id ?? index}
-                      onClick={() => goToSlide(index)}
-                      className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 ${
-                        index === currentSlideIndex ? 'w-8 bg-[#B87333]' : 'w-2 bg-white/50 hover:bg-white/75'
-                      }`}
-                      aria-label={`Go to slide ${index + 1}`}
-                    >
-                      {index === currentSlideIndex && (
-                        <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
-                      )}
-                    </button>
-                  ))}
+                    ))}
+              </div>
+              <button
+                onClick={goToNext}
+                className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label={t('common.nextSlide')}
+              >
+                <svg className={`w-5 h-5 text-[#B87333] group-hover:translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
             </div>
-            <button
-              onClick={goToNext}
-              className="flex-shrink-0 p-2.5 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-all group"
-              aria-label="Next slide"
-            >
-              <svg className="w-5 h-5 text-white group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        )
-      })()}
-
-      {/* Content strip: always positioned on the left; text alignment switches by language */}
-      <div className="absolute bottom-0 left-0 z-20 pb-8 sm:pb-10 pl-4 sm:pl-6 lg:pl-8 pr-4 sm:pr-6 lg:pr-8" style={{ maxWidth: '100%' }}>
-        <div className={`max-w-3xl ${isArabic ? 'text-right' : 'text-left'}`} dir={isArabic ? 'rtl' : 'ltr'}>
+          )
+        })()}
+        {/* Content strip */}
+        <div
+          key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
+          className={`flex-1 min-w-0 max-w-3xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
+          dir={isArabic ? 'rtl' : 'ltr'}
+        >
           {/* 1. Title - always shown */}
-          <h1 ref={headerRef} className={`text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl ${headerVisible ? 'animate-fadeInDown' : ''}`}>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
             {isArabic ? (currentSlide.titleAr || currentSlide.title) : (currentSlide.title || currentSlide.titleAr)}
           </h1>
           {/* 2. Subtitle */}
           {(currentSlide.subTitle || currentSlide.subTitleAr) && (
-            <p className="mt-6 text-xl text-gray-200 sm:text-2xl">
+            <p className="mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl">
               {isArabic && currentSlide.subTitleAr ? currentSlide.subTitleAr : currentSlide.subTitle}
             </p>
           )}
           {/* 3. Description */}
           {(currentSlide.description || currentSlide.descriptionAr) && (
-            <p className="mt-4 text-lg text-gray-300 max-w-xl">
+            <p className="mt-2 sm:mt-4 text-base sm:text-lg text-gray-300 max-w-xl">
               {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
             </p>
           )}
-          <div className={`mt-10 flex flex-col sm:flex-row gap-4 max-w-xl ${isArabic ? 'justify-end me-auto' : 'justify-start'}`}>
+          <div className={`mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl ${isArabic ? 'justify-end me-auto' : 'justify-start'}`}>
             {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
               <a
                 href={currentSlide.primaryCtaLink || '#'}
@@ -290,9 +273,9 @@ const Hero = () => {
             )}
             {!(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr || currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr) && (
               <>
-                <a href="/catalogue" className="rounded-md bg-[#B87333] px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors inline-block text-center">
+                <Link to="/products" className="rounded-md bg-[#B87333] px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors inline-block text-center">
                   {t('hero.exploreProduct')}
-                </a>
+                </Link>
                 <a href="/about" className="rounded-md bg-white/10 px-8 py-3 text-base font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors border border-white/20 inline-block text-center">
                   {t('hero.learnMore')}
                 </a>

@@ -112,7 +112,7 @@ const About = () => {
                 <div className="aspect-square rounded-2xl overflow-hidden shadow-2xl">
                   <img
                     src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&h=800&fit=crop"
-                    alt="Team collaboration"
+                    alt={t('about.teamCollaboration')}
                     className="h-full w-full object-cover"
                   />
                 </div>

@@ -6,15 +6,17 @@
     "catalogue": "Catalogue",
     "features": "Features",
     "about": "About",
-    "contact": "Contact",
+    "contact": "Contact Us",
     "getStarted": "Get Started",
     "search": "Search products..."
   },
   "common": {
     "loading": "Loading...",
+    "close": "Close",
     "back": "Back",
     "backToProducts": "Back to Products",
     "buyNow": "Buy Now",
+    "inStore": "In Store",
     "viewDetails": "View Details",
     "learnMore": "Learn More",
     "exploreProduct": "Explore Product",
@@ -27,16 +29,46 @@
     "basedOn": "Based on",
     "products": "products",
     "acrossAllCategories": "products across all categories",
-    "backToTop": "Back to Top"
+    "backToTop": "Back to Top",
+    "loadingCarousel": "Loading carousel...",
+    "loadingProductDetails": "Loading product details...",
+    "slide": "Slide",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide {{num}}",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "imageFullscreenView": "Image fullscreen view",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "search": "Search",
+    "closeSearch": "Close search",
+    "openSearch": "Open search",
+    "navigationMenu": "Navigation menu",
+    "switchToArabic": "Switch to Arabic",
+    "switchToEnglish": "Switch to English",
+    "langArabic": "العربية",
+    "langEnglish": "English",
+    "logoAlt": "CROWNYX - Own Your Style",
+    "footerLogoAlt": "Crown Excel Trading LLC",
+    "facebook": "Facebook",
+    "linkedIn": "LinkedIn",
+    "twitter": "Twitter",
+    "premium": "Premium",
+    "productViewAlt": "{{name}} view {{num}}",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
   },
   "hero": {
     "exploreProduct": "Explore Product",
     "learnMore": "Learn More"
-  },
-  "productShowcase": {
-    "productSpecifications": "Product Specifications",
-    "keyHighlights": "Key Highlights",
-    "viewFullDetails": "View Full Details"
   },
   "features": {
     "title": "Why Choose Our Products",
@@ -64,16 +96,31 @@
     "verifiedPurchase": "Verified Purchase",
     "helpful": "Helpful",
     "report": "Report",
-    "requestQuote": "Request Quote"
+    "requestQuote": "Request Quote",
+    "viewMoreReviews": "View more",
+    "similarProducts": "Similar products",
+    "inStoreAvailability": "In Store Availability",
+    "noStoresAvailable": "No stores available at the moment.",
+    "experienceInStore": "Experience In Store",
+    "getDirections": "Get Directions",
+    "workingHours": "Working Hours",
+    "contactUs": "Contact Us",
+    "phone": "Phone"
   },
   "reviewsCarousel": {
     "sectionLabel": "Reviews",
     "title": "What Our Customers Say",
     "subtitle": "Real reviews from real customers"
   },
+  "productsPage": {
+    "title": "All Products",
+    "noProducts": "No products found.",
+    "loadMore": "Load More Products"
+  },
   "catalogue": {
     "sectionTitle": "Our Catalogues",
     "sectionSubtitle": "Explore our product catalogues",
+    "viewMore": "View More",
     "fullCatalogue": "Full Product Catalogue",
     "back": "Back",
     "gridView": "Grid view",
@@ -86,6 +133,7 @@
     "hdmiCables": "HDMI Cables",
     "gamingMouse": "Gaming Mouse",
     "products": "products",
+    "noCatalogues": "No catalogues found.",
     "viewDetails": "View Details"
   },
   "contact": {
@@ -113,7 +161,10 @@
     "quickLinks": "Quick Links",
     "aboutUs": "About Us",
     "contact": "Contact",
-    "allRightsReserved": "All rights reserved."
+    "downloadBrochure": "Download Brochure",
+    "allRightsReserved": "All rights reserved.",
+    "companyDescription": "Leading manufacturer of premium products in Dubai. We are committed to delivering excellence and innovation in every product we create.",
+    "defaultAddress": "Dubai, UAE"
   },
   "notFound": {
     "title": "Page Not Found",
@@ -125,6 +176,7 @@
   "about": {
     "title": "About Us",
     "subtitle": "Your trusted partner in technology and innovation",
+    "teamCollaboration": "Team collaboration",
     "story": {
       "title": "Our Story",
       "paragraph1": "Crown Excel Trading LLC was founded with a vision to revolutionize the technology market in Dubai and beyond. We started as a small team with big dreams, committed to bringing the latest and most innovative technology products to our customers.",
@@ -196,5 +248,8 @@
       "contact": "Contact Us",
       "explore": "Explore Products"
     }
+  },
+  "meta": {
+    "title": "Crown Excel Trading LLC - Premium Products"
   }
 }

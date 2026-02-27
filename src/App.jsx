@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BrandingProvider } from './contexts/BrandingContext'
+import { CatalogueProvider } from './contexts/CatalogueContext'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Features from './components/Features'
@@ -14,6 +15,7 @@ import Contact from './components/Contact'
 import About from './components/About'
 import CataloguePage from './components/CataloguePage'
 import FullCatalogue from './components/FullCatalogue'
+import ProductsPage from './components/ProductsPage'
 import NotFound from './components/NotFound'
 import ScrollToTop from './components/ScrollToTop'
 import BackToTop from './components/BackToTop'
@@ -31,7 +33,7 @@ function HomePage() {
 }
 
 function App() {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const isRTL = i18n.language === 'ar'
 
   useEffect(() => {
@@ -39,10 +41,15 @@ function App() {
     document.documentElement.lang = i18n.language
   }, [i18n.language, isRTL])
 
+  useEffect(() => {
+    document.title = t('meta.title')
+  }, [t, i18n.language])
+
   return (
     <Router>
       <BrandingProvider>
-        <div className="min-h-screen bg-[#f9fafb]" dir={isRTL ? 'rtl' : 'ltr'}>
+          <CatalogueProvider>
+          <div className="min-h-screen bg-[#f9fafb]" dir={isRTL ? 'rtl' : 'ltr'}>
           <ScrollToTop />
           <Header />
           <Routes>
@@ -52,10 +59,12 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/catalogue/:category" element={<CataloguePage />} />
             <Route path="/catalogue" element={<FullCatalogue />} />
+            <Route path="/products" element={<ProductsPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <BackToTop />
         </div>
+          </CatalogueProvider>
       </BrandingProvider>
     </Router>
   )

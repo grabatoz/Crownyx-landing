@@ -1,17 +1,20 @@
 import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../hooks/useLanguage'
 import { useBranding } from '../contexts/BrandingContext'
+import { useCatalogue } from '../contexts/CatalogueContext'
 import logoImage from '../assets/images/crownyx.png'
 import { resolveLogoUrl } from '../services/brandingService'
 
 const Header = () => {
   const navigate = useNavigate()
   const location = useLocation()
-  const { t } = useTranslation()
-  const { currentLanguage, isRTL, changeLanguage } = useLanguage()
+  const { t, i18n } = useTranslation()
+  const isArabic = i18n.language === 'ar'
+  const { currentLanguage, changeLanguage } = useLanguage()
   const branding = useBranding()
+  const { catalogues } = useCatalogue()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
@@ -19,7 +22,7 @@ const Header = () => {
   const handleSearch = (e) => {
     e.preventDefault()
     if (searchQuery.trim()) {
-      navigate(`/catalogue?search=${encodeURIComponent(searchQuery.trim())}`)
+      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`)
       setSearchQuery('')
       setIsSearchExpanded(false)
     }
@@ -48,9 +51,8 @@ const Header = () => {
 
   const menuLinks = [
     { key: 'nav.home', href: '#home', handler: (e) => handleNavClick(e, '#home') },
-    { key: 'nav.products', href: '#products', handler: (e) => handleNavClick(e, '#products') },
-    { key: 'nav.catalogue', href: '#catalogue', handler: (e) => handleNavClick(e, '#catalogue') },
-    { key: 'nav.features', href: '#features', handler: (e) => handleNavClick(e, '#features') },
+    { key: 'nav.catalogue', href: '/catalogue', handler: (e) => { e.preventDefault(); navigate('/catalogue'); setIsDrawerOpen(false); } },
+    { key: 'nav.products', href: '/products', handler: (e) => { e.preventDefault(); navigate('/products'); setIsDrawerOpen(false); } },
     { key: 'nav.about', href: '/about', handler: (e) => { e.preventDefault(); navigate('/about'); setIsDrawerOpen(false); } },
   ]
 
@@ -85,7 +87,7 @@ const Header = () => {
             <button
               onClick={() => setIsDrawerOpen(true)}
               className={`inline-flex items-center justify-center rounded-md p-2.5 ${navColorClass} hover:bg-white/15 focus:outline-none transition-colors`}
-              aria-label="Open menu"
+              aria-label={t('common.openMenu')}
             >
               <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -98,7 +100,7 @@ const Header = () => {
             <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
               <img
                 src={logoUrl}
-                alt="CROWNYX - Own Your Style"
+                alt={t('common.logoAlt')}
                 className="h-32 w-auto object-contain"
               />
             </a>
@@ -110,9 +112,9 @@ const Header = () => {
             <button
               onClick={() => changeLanguage(currentLanguage === 'en' ? 'ar' : 'en')}
               className={`rounded-lg px-4 py-2 text-lg font-medium ${navColorClass} hover:bg-white/15 transition-colors`}
-              aria-label={currentLanguage === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+              aria-label={currentLanguage === 'en' ? t('common.switchToArabic') : t('common.switchToEnglish')}
             >
-              {currentLanguage === 'en' ? 'العربية' : 'English'}
+              {currentLanguage === 'en' ? t('common.langArabic') : t('common.langEnglish')}
             </button>
 
             {/* Expandable Search */}
@@ -134,7 +136,7 @@ const Header = () => {
                   <button
                     type="submit"
                     className={`flex-shrink-0 p-2.5 rounded-md ${navColorClass} hover:bg-white/15 transition-colors`}
-                    aria-label="Search"
+                    aria-label={t('common.search')}
                   >
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -148,7 +150,7 @@ const Header = () => {
                     if (isSearchExpanded) setSearchQuery('')
                   }}
                   className={`flex-shrink-0 p-2.5 rounded-md ${navColorClass} hover:bg-white/15 transition-colors`}
-                  aria-label={isSearchExpanded ? 'Close search' : 'Open search'}
+                  aria-label={isSearchExpanded ? t('common.closeSearch') : t('common.openSearch')}
                 >
                   {isSearchExpanded ? (
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -173,71 +175,130 @@ const Header = () => {
         aria-hidden="true"
       />
 
-      {/* Drawer panel - always from left */}
+      {/* Drawer panel - clean, structured design */}
       <div
-        className={`fixed top-0 left-0 z-[70] h-full w-80 max-w-[85vw] bg-[#B87333] transition-transform duration-300 ease-out ${isDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed top-0 left-0 z-[70] h-full w-96 max-w-[90vw] sm:w-[420px] bg-white shadow-xl transition-transform duration-300 ease-out ${isDrawerOpen ? 'translate-x-0' : '-translate-x-full'}`}
         role="dialog"
-        aria-label="Navigation menu"
+        aria-label={t('common.navigationMenu')}
       >
-        <div className="flex flex-col h-full pt-6 pb-8 px-6" dir="ltr">
-          <div className="flex items-center justify-between mb-8">
-            <span className="text-xl font-semibold text-white">{t('nav.menu') || 'Menu'}</span>
+        <div className="flex flex-col h-full" dir="ltr">
+          {/* Header: Close + Menu label */}
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <span className="text-sm font-medium uppercase tracking-wider text-gray-500">{t('nav.menu') || 'Menu'}</span>
             <button
               onClick={() => setIsDrawerOpen(false)}
-              className="p-2 rounded-md text-white hover:bg-white/20 transition-colors"
-              aria-label="Close menu"
+              className="p-2 -mr-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+              aria-label={t('common.closeMenu')}
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
-          <nav className="flex flex-col gap-1">
-            {menuLinks.map(({ key, href, handler }) => (
-              <a
-                key={key}
-                href={href}
-                onClick={handler}
-                className="rounded-md px-3 py-3 text-lg font-medium text-white hover:bg-white/20 transition-colors"
-              >
-                {t(key)}
-              </a>
-            ))}
-            <button
-              onClick={handleContactClick}
-              className="mt-4 rounded-md bg-white text-[#B87333] px-4 py-3 text-lg font-semibold hover:bg-white/90 transition-colors text-left"
-            >
-              {t('nav.contact')}
-            </button>
+
+          {/* Primary navigation + Catalogue - scrollable */}
+          <nav className="flex-1 min-h-0 overflow-y-auto px-4 py-5">
+            <ul className="space-y-0.5">
+              {menuLinks.map(({ key, href, handler }) => (
+                <li key={key}>
+                  <a
+                    href={href}
+                    onClick={handler}
+                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-[#3b82f6] hover:underline hover:decoration-[#3b82f6] hover:decoration-2 hover:underline-offset-4 transition-all duration-300 ease-out"
+                  >
+                    {t(key)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            {/* Catalogue list - thumbnails with title */}
+            {catalogues.length > 0 && (
+              <div className="mt-6 pt-4 border-t border-gray-100">
+                <h3 className="px-4 py-2 text-sm font-semibold uppercase tracking-wider text-gray-500">
+                  {t('footer.quickLinks')}
+                </h3>
+                <div className="space-y-2">
+                  {catalogues.map((item) => {
+                    const title = (isArabic && item.titleAr) ? item.titleAr : item.title
+                    const description = (isArabic && item.descriptionAr) ? item.descriptionAr : item.description
+                    const isVideo = item.mediaType === 'video'
+                    return (
+                      <Link
+                        key={item.id}
+                        to={`/catalogue/${item.id}`}
+                        onClick={() => setIsDrawerOpen(false)}
+                        className="group flex gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                      >
+                        <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                          {isVideo ? (
+                            <video
+                              src={item.coverImage}
+                              muted
+                              playsInline
+                              loop
+                              autoPlay
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                          ) : (
+                            <img
+                              src={item.coverImage}
+                              alt={title}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-base font-medium text-gray-900 group-hover:text-[#3b82f6] transition-colors truncate">
+                            {title}
+                          </p>
+                          {description && (
+                            <p className="text-sm text-gray-500 line-clamp-1">{description}</p>
+                          )}
+                        </div>
+                        <svg className="h-5 w-5 flex-shrink-0 text-gray-400 group-hover:text-[#3b82f6] self-center transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </nav>
-          {/* Search + Language in drawer (main place on mobile) */}
-          <div className="mt-auto pt-6 border-t border-white/30 space-y-4">
+
+          {/* Utilities: Search + Language - only on smaller screens (desktop has them in header) */}
+          <div className="md:hidden border-t border-gray-100 bg-gray-50/80 px-4 py-4 space-y-3">
             <form onSubmit={handleSearch} className="w-full">
               <div className="relative">
+                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('nav.search') || 'Search products...'}
-                  className="w-full px-4 py-3 pl-10 rounded-lg bg-white text-lg text-gray-900 placeholder-gray-500 border border-white/50 focus:outline-none focus:border-white"
+                  className="w-full pl-10 pr-4 py-3 rounded-lg bg-white text-base text-gray-900 placeholder-gray-400 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 focus:border-[#3b82f6]"
                 />
-                <button
-                  type="submit"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-[#B87333] hover:bg-[#B87333]/10 transition-colors"
-                  aria-label="Search"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </button>
               </div>
             </form>
             <button
               onClick={() => changeLanguage(currentLanguage === 'en' ? 'ar' : 'en')}
-              className="w-full rounded-lg px-4 py-3 text-lg font-medium text-white hover:bg-white/20 transition-colors text-left"
-              aria-label={currentLanguage === 'en' ? 'Switch to Arabic' : 'Switch to English'}
+              className="w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+              aria-label={currentLanguage === 'en' ? t('common.switchToArabic') : t('common.switchToEnglish')}
             >
-              {currentLanguage === 'en' ? 'العربية' : 'English'}
+              {currentLanguage === 'en' ? t('common.langArabic') : t('common.langEnglish')}
+            </button>
+          </div>
+
+          {/* Contact CTA - at bottom */}
+          <div className="border-t border-gray-100 px-4 py-4">
+            <button
+              onClick={handleContactClick}
+              className="w-full rounded-lg bg-[#3b82f6] px-4 py-3.5 text-base font-semibold text-white hover:bg-[#2563eb] transition-colors shadow-sm"
+            >
+              {t('nav.contact')}
             </button>
           </div>
         </div>

@@ -88,8 +88,9 @@ export async function getProductById(id) {
 /**
  * Normalizes a product from the API into the shape the UI expects.
  * Handles string decimals from Prisma (price, discount, rating).
+ * @internal Exported for use by catalogueService.getCatalogueProducts
  */
-function normalizeProduct(raw) {
+export function normalizeProduct(raw) {
   if (!raw?.id) return null
 
   // Images: sorted by order, extract primary
@@ -119,6 +120,7 @@ function normalizeProduct(raw) {
       title: raw.catalogue.title || '',
       titleAr: raw.catalogue.titleAr || '',
     } : null,
+    ctaLink: raw.ctaLink ? String(raw.ctaLink).trim() : '',
     isFeatured: !!raw.isFeatured,
     hasDetailPage: raw.hasDetailPage !== false,
     status: raw.status || 'PUBLISHED',

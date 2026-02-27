@@ -59,19 +59,19 @@ const NotFound = () => {
                   onClick={() => navigate('/')}
                   className="text-sm text-[#3b82f6] hover:text-[#a855f7] font-medium transition-colors"
                 >
-                  Home
+                  {t('nav.home')}
                 </button>
                 <button
                   onClick={() => navigate('/catalogue')}
                   className="text-sm text-[#3b82f6] hover:text-[#a855f7] font-medium transition-colors"
                 >
-                  Catalogue
+                  {t('nav.catalogue')}
                 </button>
                 <button
                   onClick={() => navigate('/contact')}
                   className="text-sm text-[#3b82f6] hover:text-[#a855f7] font-medium transition-colors"
                 >
-                  Contact
+                  {t('nav.contact')}
                 </button>
               </div>
             </div>

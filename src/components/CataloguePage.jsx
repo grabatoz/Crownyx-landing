@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 import Footer from './Footer'
 import AbstractBackground from './AbstractBackground'
 import AnimatedCard from './AnimatedCard'
-import { getProducts } from '../services/productService'
-import { getCatalogueItemById } from '../services/catalogueService'
+import { getCatalogueItemById, getCatalogueProducts } from '../services/catalogueService'
 
 const CataloguePage = () => {
   const { t, i18n } = useTranslation()
@@ -24,10 +23,10 @@ const CataloguePage = () => {
     let cancelled = false
     setLoading(true)
 
-    // Fetch catalogue info and products in parallel
+    // Fetch catalogue info and products via GET /api/v1/catalogue/:id/products
     Promise.all([
       getCatalogueItemById(catalogueId).catch(() => null),
-      getProducts({ catalogueId, page: 1, limit: 20 }).catch(() => ({ data: [], meta: null })),
+      getCatalogueProducts(catalogueId, { page: 1, limit: 20 }).catch(() => ({ data: [], meta: null })),
     ]).then(([catalogue, productsResult]) => {
       if (cancelled) return
       if (catalogue) {
@@ -46,7 +45,7 @@ const CataloguePage = () => {
     if (!meta || page >= meta.totalPages) return
     const nextPage = page + 1
     try {
-      const result = await getProducts({ catalogueId, page: nextPage, limit: 20 })
+      const result = await getCatalogueProducts(catalogueId, { page: nextPage, limit: 20 })
       setProducts((prev) => [...prev, ...result.data])
       setMeta(result.meta)
       setPage(nextPage)

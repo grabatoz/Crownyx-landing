@@ -1,9 +1,13 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Footer from './Footer'
 import AbstractBackground from './AbstractBackground'
-import { getProductById } from '../services/productService'
+import InStoreModal from './InStoreModal'
+import { getProductById, getProducts } from '../services/productService'
+
+const MAX_REVIEWS = 20
+const INITIAL_REVIEWS = 3
 
 const ProductDetail = () => {
   const { t } = useTranslation()
@@ -11,6 +15,13 @@ const ProductDetail = () => {
   const navigate = useNavigate()
   const [product, setProduct] = useState(null)
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
+  const [reviewsToShow, setReviewsToShow] = useState(INITIAL_REVIEWS)
+  const [similarProducts, setSimilarProducts] = useState([])
+  const [inStoreModalOpen, setInStoreModalOpen] = useState(false)
+  const [fullscreenImageOpen, setFullscreenImageOpen] = useState(false)
+  const thumbnailRefs = useRef([])
+  const thumbnailContainerRef = useRef(null)
+  const [hasMoreThumbnails, setHasMoreThumbnails] = useState(false)
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -23,12 +34,62 @@ const ProductDetail = () => {
           return
         }
         setProduct(foundProduct)
+        setReviewsToShow(INITIAL_REVIEWS)
       })
       .catch(() => {
         if (!cancelled) navigate('/')
       })
     return () => { cancelled = true }
   }, [id, navigate])
+
+  useEffect(() => {
+    if (!product?.catalogueId) {
+      setSimilarProducts([])
+      return
+    }
+    let cancelled = false
+    getProducts({ catalogueId: product.catalogueId, limit: 8 })
+      .then(({ data }) => {
+        if (cancelled) return
+        setSimilarProducts(data.filter((p) => p.id !== product.id))
+      })
+      .catch(() => {
+        if (!cancelled) setSimilarProducts([])
+      })
+    return () => { cancelled = true }
+  }, [product?.id, product?.catalogueId])
+
+  useEffect(() => {
+    const el = thumbnailContainerRef.current
+    if (!el) return
+    const check = () => setHasMoreThumbnails(el.scrollHeight > el.clientHeight)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [product?.id, product?.images?.length])
+
+  // Auto-rotate main image every 5 seconds (paused when fullscreen is open)
+  const imageCount = product?.images?.length || (product?.image ? 1 : 0)
+  useEffect(() => {
+    if (imageCount <= 1 || fullscreenImageOpen) return
+    const timer = setInterval(() => {
+      setSelectedImageIndex((prev) => (prev + 1) % imageCount)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [imageCount, fullscreenImageOpen])
+
+  useEffect(() => {
+    if (!fullscreenImageOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleEsc = (e) => { if (e.key === 'Escape') setFullscreenImageOpen(false) }
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleEsc)
+    }
+  }, [fullscreenImageOpen])
 
   // Handle products — images are already normalized to URL strings by productService
   const getProductImages = () => {
@@ -43,7 +104,7 @@ const ProductDetail = () => {
       <div className="min-h-screen bg-white">
         <div className="flex items-center justify-center min-h-[60vh]">
           <div className="text-center">
-            <p className="text-gray-600">Loading product details...</p>
+            <p className="text-gray-600">{t('common.loadingProductDetails')}</p>
           </div>
         </div>
         <Footer />
@@ -52,6 +113,7 @@ const ProductDetail = () => {
   }
 
   const images = getProductImages()
+
   const originalPrice = product.price || 0
   const discount = product.discount || 0
   const discountedPrice = discount > 0 
@@ -66,14 +128,25 @@ const ProductDetail = () => {
     }).format(price)
   }
 
+  const formatReviewDate = (value) => {
+    if (value == null || value === '') return ''
+    const d = new Date(value)
+    if (Number.isNaN(d.getTime())) return ''
+    return d.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  }
+
   return (
     <div className="min-h-screen bg-white">
       <main className="relative pt-8 pb-24 overflow-hidden">
         <AbstractBackground variant="subtle" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 z-10">
           {/* Back Button */}
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/products')}
             className="mb-6 flex items-center text-gray-600 hover:text-gray-900 transition-colors"
           >
             <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -82,44 +155,101 @@ const ProductDetail = () => {
             {t('common.backToProducts')}
           </button>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-            {/* Image Gallery */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+            {/* Left column: Image only */}
             <div>
-              <div className="aspect-square overflow-hidden rounded-lg bg-gray-100 mb-4">
-                <img
-                  src={images[selectedImageIndex]}
-                  alt={product.name}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+            {/* Image Gallery - thumbnails on left (same height as main image), main image on right */}
+            <div className="flex flex-row gap-3 items-stretch">
               {images.length > 1 && (
-                <div className="grid grid-cols-4 gap-4">
-                  {images.map((image, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setSelectedImageIndex(index)}
-                      className={`aspect-square overflow-hidden rounded-lg border-2 transition-all ${
-                        selectedImageIndex === index
-                        ? 'border-[#3b82f6] ring-2 ring-[#a855f7]/30'
-                        : 'border-gray-200 hover:border-[#3b82f6]/50'
-                      }`}
-                    >
-                      <img
-                        src={image}
-                        alt={`${product.name} view ${index + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
+                <div className="flex flex-col gap-2 flex-shrink-0 w-20 relative">
+                  <div
+                    ref={thumbnailContainerRef}
+                    className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1"
+                  >
+                    {images.map((image, index) => (
+                      <button
+                        key={index}
+                        ref={(el) => { thumbnailRefs.current[index] = el }}
+                        type="button"
+                        onClick={() => {
+                          setSelectedImageIndex(index)
+                          thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                        }}
+                        className={`flex-1 min-h-[4rem] overflow-hidden rounded-lg border-2 transition-all shrink-0 ${
+                          selectedImageIndex === index
+                            ? 'border-[#3b82f6] ring-2 ring-[#3b82f6]/40'
+                            : 'border-gray-200 hover:border-[#3b82f6]/60'
+                        }`}
+                      >
+                        <img
+                          src={image}
+                          alt={t('common.productViewAlt', { name: product.name, num: index + 1 })}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                  {hasMoreThumbnails && (
+                    <div className="absolute bottom-0 left-0 right-2 h-8 bg-gradient-to-t from-white to-transparent pointer-events-none flex items-end justify-center pb-0.5">
+                      <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  )}
                 </div>
               )}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setFullscreenImageOpen(true)}
+                onKeyDown={(e) => e.key === 'Enter' && setFullscreenImageOpen(true)}
+                className="flex-1 min-w-0 relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
+              >
+                <img
+                  key={selectedImageIndex}
+                  src={images[selectedImageIndex]}
+                  alt={product.name}
+                  className="h-full w-full object-cover animate-product-image-fade"
+                />
+                {images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length)
+                      }}
+                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center hover:bg-white transition-colors"
+                      aria-label={t('common.previousImage')}
+                    >
+                      <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedImageIndex((prev) => (prev + 1) % images.length)
+                      }}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center hover:bg-white transition-colors"
+                      aria-label={t('common.nextImage')}
+                    >
+                      <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
             </div>
 
             {/* Product Information */}
             <div>
               <div className="mb-4">
                 <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
-                  {product.catalogue?.title || product.brand || 'Premium'}
+                  {product.catalogue?.title || product.brand || t('common.premium')}
                 </span>
               </div>
               
@@ -166,7 +296,7 @@ const ProductDetail = () => {
               )}
 
               {/* Price Section */}
-              <div className="mb-8 p-6 bg-gray-50 rounded-lg">
+              <div className="mb-6 p-5 bg-gray-50 rounded-lg">
                 {discount > 0 && (
                   <div className="flex items-center gap-3 mb-3">
                     <span className="inline-flex items-center rounded-full bg-red-100 px-4 py-2 text-base font-semibold text-red-800">
@@ -189,50 +319,55 @@ const ProductDetail = () => {
                 </div>
               </div>
 
-              {/* Description */}
-              <div className="mb-8">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-                  {t('productDetail.productDescription')}
-                </h2>
-                {product.detailedDescription ? (
-                  <div
-                    className="text-lg text-gray-600 leading-relaxed mb-4 prose prose-gray max-w-none"
-                    dangerouslySetInnerHTML={{ __html: product.detailedDescription }}
-                  />
-                ) : (
-                  <p className="text-lg text-gray-600 leading-relaxed mb-4">
-                    {product.description}
-                  </p>
-                )}
-                {/* Attributes as quick tags */}
-                {product.attributes && product.attributes.length > 0 && (
-                  <div className="mt-4">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-3">
-                      {t('productDetail.keySpecifications')}
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {product.attributes.map((attr) => (
-                        <span
-                          key={attr.id || attr.name}
-                          className="inline-flex items-center rounded-md bg-[#3b82f6]/10 px-3 py-1 text-sm font-medium text-[#3b82f6]"
-                        >
-                          {attr.name}: {attr.value}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              {/* Action Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+                <a
+                  href={product.ctaLink || 'https://www.grabatoz.ae/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors text-center inline-block"
+                >
+                  {t('common.buyNow')}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setInStoreModalOpen(true)}
+                  className="flex-1 rounded-md border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-900 shadow-sm hover:bg-gray-50 transition-colors"
+                >
+                  {t('common.inStore')}
+                </button>
               </div>
+            </div>
+          </div>
 
-              {/* Specifications */}
-              {product.specifications && product.specifications.length > 0 && (
-                <div className="mb-8">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+          {/* Product Description | Detailed Specifications - aligned row */}
+          <div className="grid grid-cols-1 gap-8 lg:gap-12 lg:grid-cols-[1.2fr_1fr] mt-12">
+            {/* Product Description */}
+            <div className="lg:pr-8">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-5">
+                {t('productDetail.productDescription')}
+              </h2>
+              {product.detailedDescription ? (
+                <div
+                  className="text-base text-gray-600 leading-relaxed prose prose-gray max-w-none prose-p:my-3"
+                  dangerouslySetInnerHTML={{ __html: product.detailedDescription }}
+                />
+              ) : (
+                <p className="text-base text-gray-600 leading-relaxed">
+                  {product.description}
+                </p>
+              )}
+            </div>
+
+            {/* Specifications */}
+            {product.specifications && product.specifications.length > 0 ? (
+                <div className="pt-8 mt-4 border-t border-gray-200 lg:pt-0 lg:mt-0 lg:border-t-0 lg:border-l lg:pl-10 lg:border-gray-200">
+                  <h2 className="text-2xl font-semibold text-gray-900 mb-5">
                     {t('productDetail.detailedSpecifications')}
                   </h2>
-                  <dl className="space-y-4">
+                  <dl className="space-y-5">
                     {product.specifications.map((spec, index) => (
-                      <div key={index} className="flex justify-between border-b border-gray-200 pb-4">
+                      <div key={index} className="flex justify-between border-b border-gray-200 pb-5">
                         <dt className="text-base font-medium text-gray-600">
                           {spec.label}
                         </dt>
@@ -241,86 +376,68 @@ const ProductDetail = () => {
                         </dd>
                       </div>
                     ))}
-                  </dl>
+                    </dl>
                 </div>
+              ) : (
+                <div />
               )}
-
-              {/* Features */}
-              {product.features && product.features.length > 0 && (
-                <div className="mb-8">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-4">
-                    {t('productDetail.keyFeatures')}
-                  </h2>
-                  <ul className="space-y-4">
-                    {product.features.map((feature, index) => (
-                      <li key={index} className="flex items-start">
-                        {feature.icon ? (
-                          <span className="text-3xl mr-4">{feature.icon}</span>
-                        ) : (
-                          <svg className="w-6 h-6 text-[#3b82f6] mr-4 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                          </svg>
-                        )}
-                        <div>
-                          <p className="text-lg font-medium text-gray-900 mb-1">
-                            {feature.title}
-                          </p>
-                          <p className="text-base text-gray-600">
-                            {feature.description}
-                          </p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <button 
-                  onClick={() => window.location.href = 'https://www.grabatoz.ae/'}
-                  className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors"
-                >
-                  {t('common.buyNow')}
-                </button>
-                <button className="rounded-md border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-900 shadow-sm hover:bg-gray-50 transition-colors">
-                  {t('common.downloadBrochure')}
-                </button>
-              </div>
-            </div>
           </div>
 
-          {/* Amazon-Style Feature Details with Images */}
+          {/* Feature Details with Images (mode: imageOnly | imageText) */}
           {product.featureDetails && product.featureDetails.length > 0 && (
-            <div className="mt-16">
-              <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
+            <div className="mt-12">
+              <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">
                 {t('productDetail.productFeatures')}
               </h2>
-              <div className="space-y-16">
-                {product.featureDetails.map((feature, index) => (
-                  <div
-                    key={index}
-                    className={`flex flex-col gap-8 ${
-                      index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
-                    } items-center`}
-                  >
-                    <div className="flex-1">
-                      <img
-                        src={feature.image}
-                        alt={feature.title}
-                        className="w-full h-auto rounded-lg shadow-lg"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                        {feature.title}
-                      </h3>
-                      <p className="text-lg text-gray-600 leading-relaxed">
-                        {feature.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+              <div className="space-y-10">
+                {product.featureDetails
+                  .filter((d) => {
+                    const url = typeof d.image === 'string' ? d.image : d.image?.url
+                    return !!url
+                  })
+                  .map((detail, index) => {
+                    const imageUrl = typeof detail.image === 'string'
+                      ? detail.image
+                      : detail.image?.url
+                    if (detail.mode === 'imageOnly') {
+                      return (
+                        <img
+                          key={detail.order ?? imageUrl}
+                          src={imageUrl}
+                          alt=""
+                          className="w-full h-auto rounded-lg shadow-lg"
+                        />
+                      )
+                    }
+                    return (
+                      <div
+                        key={detail.order ?? imageUrl}
+                        className={`flex flex-col gap-6 items-center ${
+                          index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
+                        }`}
+                      >
+                        <div className="flex-1 w-full">
+                          <img
+                            src={imageUrl}
+                            alt={detail.title || ''}
+                            className="w-full h-auto rounded-lg shadow-lg"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          {detail.title && (
+                            <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                              {detail.title}
+                            </h3>
+                          )}
+                          {detail.description && (
+                            <p className="text-lg text-gray-600 leading-relaxed">
+                              {detail.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
               </div>
             </div>
           )}
@@ -365,7 +482,7 @@ const ProductDetail = () => {
               </div>
 
               <div className="space-y-6">
-                {product.reviews.map((review) => (
+                {product.reviews.slice(0, reviewsToShow).map((review) => (
                   <div
                     key={review.id}
                     className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
@@ -400,11 +517,7 @@ const ProductDetail = () => {
                             ))}
                           </div>
                           <span className="text-sm text-gray-600">
-                            {new Date(review.date).toLocaleDateString('en-US', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
+                            {formatReviewDate(review.date) || '—'}
                           </span>
                         </div>
                         <h5 className="text-base font-semibold text-gray-900 mb-2">
@@ -415,18 +528,87 @@ const ProductDetail = () => {
                         </p>
                       </div>
                     </div>
-                    {review.helpful !== undefined && (
-                      <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100">
-                        <span className="text-sm text-gray-600">
-                          {t('productDetail.helpful')} ({review.helpful})
-                        </span>
-                        <button className="text-sm text-[#3b82f6] hover:text-[#a855f7] font-medium">
-                          {t('productDetail.report')}
-                        </button>
-                      </div>
-                    )}
                   </div>
                 ))}
+              </div>
+              {product.reviews.length > INITIAL_REVIEWS && reviewsToShow < Math.min(product.reviews.length, MAX_REVIEWS) && (
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const scrollY = window.scrollY
+                      setReviewsToShow((prev) => Math.min(product.reviews.length, MAX_REVIEWS))
+                      requestAnimationFrame(() => {
+                        requestAnimationFrame(() => window.scrollTo(0, scrollY))
+                      })
+                    }}
+                    className="rounded-md bg-[#B87333] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors"
+                  >
+                    {t('productDetail.viewMoreReviews')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Similar products from same catalogue */}
+          {similarProducts.length > 0 && (
+            <div className="mt-16 border-t border-gray-200 pt-16">
+              <h2 className="text-3xl font-bold text-gray-900 mb-8">
+                {t('productDetail.similarProducts')}
+              </h2>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {similarProducts.map((p) => {
+                  const origPrice = p.price || 0
+                  const disc = p.discount || 0
+                  const discPrice = disc > 0 ? origPrice * (1 - disc / 100) : origPrice
+                  const primaryImage = p.image || p.images?.[0] || ''
+                  return (
+                    <Link
+                      key={p.id}
+                      to={`/product/${p.id}`}
+                      className="group relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-xl transition-all duration-300 block"
+                    >
+                      {disc > 0 && (
+                        <div className="absolute top-4 right-4 z-10">
+                          <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
+                            -{disc}%
+                          </span>
+                        </div>
+                      )}
+                      <div className="aspect-square overflow-hidden bg-gray-100">
+                        <img
+                          src={primaryImage}
+                          alt={p.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                        />
+                      </div>
+                      <div className="p-4">
+                        {p.brand && (
+                          <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
+                            {p.brand}
+                          </span>
+                        )}
+                        <h3 className="text-lg font-semibold text-gray-900 mt-1 mb-2 line-clamp-2">
+                          {p.name}
+                        </h3>
+                        <div className="mt-2">
+                          {disc > 0 && (
+                            <span className="text-sm text-gray-500 line-through mr-2">
+                              {formatPrice(origPrice)}
+                            </span>
+                          )}
+                          <span className="text-xl font-bold text-gray-900">
+                            {formatPrice(discPrice)}
+                          </span>
+                        </div>
+                        <span className="mt-3 inline-block text-sm font-medium text-[#B87333] group-hover:underline">
+                          {t('common.viewDetails')}
+                        </span>
+                      </div>
+                    </Link>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -434,6 +616,66 @@ const ProductDetail = () => {
       </main>
 
       <Footer />
+
+      <InStoreModal isOpen={inStoreModalOpen} onClose={() => setInStoreModalOpen(false)} />
+
+      {fullscreenImageOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          onClick={() => setFullscreenImageOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('common.imageFullscreenView')}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setFullscreenImageOpen(false) }}
+            className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+            aria-label={t('common.close')}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length)
+                }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                aria-label={t('common.previousImage')}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setSelectedImageIndex((prev) => (prev + 1) % images.length)
+                }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                aria-label={t('common.nextImage')}
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </>
+          )}
+          <img
+            src={images[selectedImageIndex]}
+            alt={product.name}
+            className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain"
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+          />
+        </div>
+      )}
     </div>
   )
 }

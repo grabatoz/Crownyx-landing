@@ -11,10 +11,12 @@
     "search": "ابحث عن المنتجات..."
   },
   "common": {
+    "close": "إغلاق",
     "loading": "جاري التحميل...",
     "back": "رجوع",
     "backToProducts": "رجوع إلى المنتجات",
     "buyNow": "اشتري الآن",
+    "inStore": "في المتجر",
     "viewDetails": "عرض التفاصيل",
     "learnMore": "اعرف المزيد",
     "exploreProduct": "استكشف المنتج",
@@ -27,16 +29,46 @@
     "basedOn": "بناءً على",
     "products": "منتجات",
     "acrossAllCategories": "منتجات عبر جميع الفئات",
-    "backToTop": "العودة إلى الأعلى"
+    "backToTop": "العودة إلى الأعلى",
+    "loadingCarousel": "جاري تحميل السلايدر...",
+    "loadingProductDetails": "جاري تحميل تفاصيل المنتج...",
+    "slide": "شريحة",
+    "previousSlide": "الشريحة السابقة",
+    "nextSlide": "الشريحة التالية",
+    "goToSlide": "الانتقال إلى الشريحة {{num}}",
+    "previousImage": "الصورة السابقة",
+    "nextImage": "الصورة التالية",
+    "imageFullscreenView": "عرض الصورة بملء الشاشة",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "search": "بحث",
+    "closeSearch": "إغلاق البحث",
+    "openSearch": "فتح البحث",
+    "navigationMenu": "قائمة التنقل",
+    "switchToArabic": "التبديل إلى العربية",
+    "switchToEnglish": "التبديل إلى الإنجليزية",
+    "langArabic": "العربية",
+    "langEnglish": "English",
+    "logoAlt": "CROWNYX - امتلك أسلوبك",
+    "footerLogoAlt": "Crown Excel Trading LLC",
+    "facebook": "فيسبوك",
+    "linkedIn": "لينكد إن",
+    "twitter": "تويتر",
+    "premium": "مميز",
+    "productViewAlt": "{{name}} عرض {{num}}",
+    "days": {
+      "monday": "الإثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت",
+      "sunday": "الأحد"
+    }
   },
   "hero": {
     "exploreProduct": "استكشف المنتج",
     "learnMore": "اعرف المزيد"
-  },
-  "productShowcase": {
-    "productSpecifications": "مواصفات المنتج",
-    "keyHighlights": "النقاط الرئيسية",
-    "viewFullDetails": "عرض التفاصيل الكاملة"
   },
   "features": {
     "title": "لماذا تختار منتجاتنا",
@@ -69,11 +101,26 @@
     "verifiedPurchase": "شراء موثق",
     "helpful": "مفيد",
     "report": "إبلاغ",
-    "requestQuote": "طلب عرض سعر"
+    "requestQuote": "طلب عرض سعر",
+    "viewMoreReviews": "عرض المزيد",
+    "similarProducts": "منتجات مشابهة",
+    "inStoreAvailability": "التوفر في المتجر",
+    "noStoresAvailable": "لا توجد متاجر متاحة في الوقت الحالي.",
+    "experienceInStore": "تجربة في المتجر",
+    "getDirections": "الحصول على الاتجاهات",
+    "workingHours": "ساعات العمل",
+    "contactUs": "اتصل بنا",
+    "phone": "الهاتف"
+  },
+  "productsPage": {
+    "title": "جميع المنتجات",
+    "noProducts": "لم يتم العثور على منتجات.",
+    "loadMore": "تحميل المزيد من المنتجات"
   },
   "catalogue": {
     "sectionTitle": "كتالوجاتنا",
     "sectionSubtitle": "استكشف كتالوجات منتجاتنا",
+    "viewMore": "عرض المزيد",
     "fullCatalogue": "الكتالوج الكامل للمنتجات",
     "back": "رجوع",
     "gridView": "عرض الشبكة",
@@ -86,6 +133,7 @@
     "hdmiCables": "كابلات HDMI",
     "gamingMouse": "فأرة الألعاب",
     "products": "منتجات",
+    "noCatalogues": "لم يتم العثور على كتالوجات.",
     "viewDetails": "عرض التفاصيل"
   },
   "contact": {
@@ -113,7 +161,10 @@
     "quickLinks": "روابط سريعة",
     "aboutUs": "من نحن",
     "contact": "اتصل بنا",
-    "allRightsReserved": "جميع الحقوق محفوظة."
+    "downloadBrochure": "تحميل الكتيب",
+    "allRightsReserved": "جميع الحقوق محفوظة.",
+    "companyDescription": "شركة رائدة في تصنيع المنتجات المميزة في دبي. نحن ملتزمون بتقديم التميز والابتكار في كل منتج نقدمه.",
+    "defaultAddress": "دبي، الإمارات"
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -125,6 +176,7 @@
   "about": {
     "title": "من نحن",
     "subtitle": "شريكك الموثوق في التكنولوجيا والابتكار",
+    "teamCollaboration": "تعاون الفريق",
     "story": {
       "title": "قصتنا",
       "paragraph1": "تأسست شركة Crown Excel Trading LLC برؤية لإحداث ثورة في سوق التكنولوجيا في دبي وما بعدها. بدأنا كفريق صغير بأحلام كبيرة، ملتزمين بتقديم أحدث وأكثر منتجات التكنولوجيا ابتكاراً لعملائنا.",
@@ -196,5 +248,8 @@
       "contact": "اتصل بنا",
       "explore": "استكشف المنتجات"
     }
+  },
+  "meta": {
+    "title": "Crown Excel Trading LLC - منتجات مميزة"
   }
 }
