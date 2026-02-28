@@ -149,8 +149,8 @@ const Hero = () => {
         <div className="absolute inset-0 bg-black/20" />
       </div>
 
-      {/* Bottom area: content + carousel controls - stacks on mobile to prevent overlap */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:flex-row sm:items-end sm:justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 pr-4 sm:pr-6 lg:pr-8">
+      {/* Bottom area: content + carousel controls - stacks on mobile; on desktop: content at start (left LTR, right RTL), controls at end */}
+      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:flex-row-reverse sm:items-end sm:justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 lg:pl-12 xl:pl-16 pr-4 sm:pr-6 lg:pr-8">
         {/* Carousel controls - on mobile: below content (flex-col-reverse); on desktop: bottom-right */}
         {slides.length > 1 && (() => {
           const total = slides.length
@@ -233,7 +233,7 @@ const Hero = () => {
         {/* Content strip */}
         <div
           key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
-          className={`flex-1 min-w-0 max-w-3xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
+          className={`flex-1 min-w-0 max-w-2xl sm:max-w-3xl lg:max-w-4xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
           dir={isArabic ? 'rtl' : 'ltr'}
         >
           {/* 1. Title - always shown */}
@@ -248,11 +248,11 @@ const Hero = () => {
           )}
           {/* 3. Description */}
           {(currentSlide.description || currentSlide.descriptionAr) && (
-            <p className="mt-2 sm:mt-4 text-base sm:text-lg text-gray-300 max-w-xl">
+            <p className="mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-xl sm:max-w-2xl">
               {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
             </p>
           )}
-          <div className={`mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl ${isArabic ? 'justify-end me-auto' : 'justify-start'}`}>
+          <div className={`mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl sm:max-w-2xl ${isArabic ? 'justify-end me-auto' : 'justify-start'}`}>
             {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
               <a
                 href={currentSlide.primaryCtaLink || '#'}

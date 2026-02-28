@@ -203,13 +203,13 @@ const ProductDetail = () => {
                 tabIndex={0}
                 onClick={() => setFullscreenImageOpen(true)}
                 onKeyDown={(e) => e.key === 'Enter' && setFullscreenImageOpen(true)}
-                className="flex-1 min-w-0 relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
+                className="flex-1 min-w-0 relative w-full max-w-[480px] aspect-[4/3] overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
               >
                 <img
                   key={selectedImageIndex}
                   src={images[selectedImageIndex]}
                   alt={product.name}
-                  className="h-full w-full object-cover animate-product-image-fade"
+                  className="h-full w-full object-contain animate-product-image-fade"
                 />
                 {images.length > 1 && (
                   <>
@@ -401,12 +401,13 @@ const ProductDetail = () => {
                       : detail.image?.url
                     if (detail.mode === 'imageOnly') {
                       return (
-                        <img
-                          key={detail.order ?? imageUrl}
-                          src={imageUrl}
-                          alt=""
-                          className="w-full h-auto rounded-lg shadow-lg"
-                        />
+                        <div key={detail.order ?? imageUrl} className="w-full h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50">
+                          <img
+                            src={imageUrl}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                       )
                     }
                     return (
@@ -416,11 +417,11 @@ const ProductDetail = () => {
                           index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
                         }`}
                       >
-                        <div className="flex-1 w-full">
+                        <div className="flex-1 w-full min-w-0 h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50">
                           <img
                             src={imageUrl}
                             alt={detail.title || ''}
-                            className="w-full h-auto rounded-lg shadow-lg"
+                            className="w-full h-full object-cover"
                           />
                         </div>
                         <div className="flex-1">
