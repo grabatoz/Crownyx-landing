@@ -131,9 +131,12 @@ export function normalizeProduct(raw) {
     specifications: Array.isArray(raw.specifications)
       ? [...raw.specifications].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       : [],
-    keyFeatures: Array.isArray(raw.keyFeatures)
-      ? [...raw.keyFeatures].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      : [],
+    keyFeatures: (() => {
+      if (!Array.isArray(raw.keyFeatures)) return []
+      return raw.keyFeatures
+        .map((item) => (typeof item === 'string' ? item : item?.value))
+        .filter(Boolean)
+    })(),
     features: Array.isArray(raw.features)
       ? [...raw.features].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       : [],

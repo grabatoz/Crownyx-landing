@@ -378,18 +378,14 @@ const ProductDetail = () => {
                 <h2 className="text-2xl font-semibold text-gray-900 mb-5">
                   {t('productDetail.keyFeatures')}
                 </h2>
-                <dl className="space-y-0">
-                  {product.keyFeatures.map((kf, index) => (
-                    <div key={index} className="grid grid-cols-[10rem_1fr] gap-6 py-4 border-b border-gray-200 items-baseline">
-                      <dt className="text-base font-medium text-gray-600 shrink-0">
-                        {kf.label}
-                      </dt>
-                      <dd className="text-base text-gray-900 text-left min-w-0">
-                        {kf.value}
-                      </dd>
-                    </div>
+                <ul className="space-y-3">
+                  {product.keyFeatures.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2 text-base text-gray-900">
+                      <span className="text-[#B87333] mt-1 shrink-0">•</span>
+                      <span>{feature}</span>
+                    </li>
                   ))}
-                </dl>
+                </ul>
               </div>
             )}
           </div>
