@@ -119,17 +119,6 @@ const InStoreModal = ({ isOpen, onClose }) => {
                           <p className="text-sm text-gray-600 truncate">
                             {store.locationName}
                           </p>
-                          {store.directionsLink && (
-                            <a
-                              href={store.directionsLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-[#3b82f6] hover:underline mt-1 inline-block"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {t('productDetail.experienceInStore')}
-                            </a>
-                          )}
                         </div>
                       </div>
                     </button>

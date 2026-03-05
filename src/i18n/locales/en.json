@@ -175,13 +175,16 @@
   },
   "about": {
     "title": "About Us",
-    "subtitle": "Your trusted partner in technology and innovation",
+    "subtitle": "Your trusted technology partner with over 15 years of experience",
     "teamCollaboration": "Team collaboration",
     "story": {
       "title": "Our Story",
-      "paragraph1": "Crown Excel Trading LLC was founded with a vision to revolutionize the technology market in Dubai and beyond. We started as a small team with big dreams, committed to bringing the latest and most innovative technology products to our customers.",
-      "paragraph2": "Over the years, we have grown into a leading technology distributor, serving thousands of satisfied customers across the region. Our commitment to quality, customer service, and innovation has made us a trusted name in the industry.",
-      "paragraph3": "Today, we continue to expand our product range, enhance our services, and build lasting relationships with our customers and partners."
+      "paragraph1": "Crown Excel is a trusted technology partner with over 15 years of experience in providing premium tech solutions in the UAE. We serve both businesses and individual customers with a wide range of reliable products and professional IT services — from laptops and desktops to advanced networking, security systems, and complete IT support solutions.",
+      "paragraph2": "Our mission has always been to deliver quality technology with performance, innovation, and value at the core of everything we do.",
+      "paragraph2Link": "crownexcel.ae",
+      "paragraph3": "Building on this strong foundation, we are proud to introduce Crownyx — our own brand dedicated to mobile and PC accessories.",
+      "paragraph4": "Crownyx was created with a simple belief: you deserve products that truly make life better. Designed with care, precision, and your everyday comfort in mind, Crownyx accessories combine quality, style, and practicality. Whether you need reliable charging solutions, durable cables, ergonomic peripherals, or essential tech add-ons, our goal is to enhance your digital experience every day.",
+      "paragraph5": "At Crownyx, we focus on thoughtful design, dependable performance, and products that fit seamlessly into your routine. With Crownyx, innovation meets simplicity — delivering accessories you can trust for work, play, and everything in between."
     },
     "stats": {
       "years": "Years of Excellence"

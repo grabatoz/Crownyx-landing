@@ -237,27 +237,27 @@ const Hero = () => {
         {/* Content strip */}
         <div
           key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
-          className={`flex-1 min-w-0 max-w-2xl sm:max-w-3xl lg:max-w-4xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
+          className={`flex-1 min-w-0 max-w-3xl sm:max-w-4xl lg:max-w-5xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
           dir={isArabic ? 'rtl' : 'ltr'}
         >
           {/* 1. Title - always shown */}
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
+          <h1 className="text-xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl lg:text-5xl">
             {isArabic ? (currentSlide.titleAr || currentSlide.title) : (currentSlide.title || currentSlide.titleAr)}
           </h1>
           {/* 2. Subtitle */}
           {(currentSlide.subTitle || currentSlide.subTitleAr) && (
-            <p className="mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl">
+            <p className="mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl max-w-xl sm:max-w-2xl">
               {isArabic && currentSlide.subTitleAr ? currentSlide.subTitleAr : currentSlide.subTitle}
             </p>
           )}
           {/* 3. Description */}
           {(currentSlide.description || currentSlide.descriptionAr) && (
-            <p className="mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-xl sm:max-w-2xl">
+            <p className="mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-lg sm:max-w-xl">
               {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
             </p>
           )}
           <div
-            className="mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl sm:max-w-2xl justify-start"
+            className="mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-2xl sm:max-w-3xl justify-start"
             dir={isArabic ? 'rtl' : 'ltr'}
           >
             {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
