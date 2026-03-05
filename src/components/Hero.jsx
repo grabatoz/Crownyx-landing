@@ -150,7 +150,11 @@ const Hero = () => {
       </div>
 
       {/* Bottom area: content + carousel controls - stacks on mobile; on desktop: content at start (left LTR, right RTL), controls at end */}
-      <div className="absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:flex-row-reverse sm:items-end sm:justify-between gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 lg:pl-12 xl:pl-16 pr-4 sm:pr-6 lg:pr-8">
+      <div
+        className={`absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:items-end gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 lg:pl-12 xl:pl-16 pr-4 sm:pr-6 lg:pr-8 ${
+          slides.length > 1 ? 'sm:flex-row-reverse sm:justify-between' : 'sm:flex-row sm:justify-start'
+        }`}
+      >
         {/* Carousel controls - on mobile: below content (flex-col-reverse); on desktop: bottom-right */}
         {slides.length > 1 && (() => {
           const total = slides.length
@@ -252,7 +256,10 @@ const Hero = () => {
               {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
             </p>
           )}
-          <div className={`mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl sm:max-w-2xl ${isArabic ? 'justify-end me-auto' : 'justify-start'}`}>
+          <div
+            className="mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-xl sm:max-w-2xl justify-start"
+            dir={isArabic ? 'rtl' : 'ltr'}
+          >
             {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
               <a
                 href={currentSlide.primaryCtaLink || '#'}

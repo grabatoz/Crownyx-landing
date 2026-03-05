@@ -131,6 +131,9 @@ export function normalizeProduct(raw) {
     specifications: Array.isArray(raw.specifications)
       ? [...raw.specifications].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       : [],
+    keyFeatures: Array.isArray(raw.keyFeatures)
+      ? [...raw.keyFeatures].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      : [],
     features: Array.isArray(raw.features)
       ? [...raw.features].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       : [],

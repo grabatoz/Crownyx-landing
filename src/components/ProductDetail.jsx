@@ -356,10 +356,9 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* Product Description | Detailed Specifications - aligned row */}
-          <div className="grid grid-cols-1 gap-8 lg:gap-12 lg:grid-cols-[1.2fr_1fr] mt-12">
-            {/* Product Description */}
-            <div className="lg:pr-8">
+          {/* Product Description | Key Features - side by side */}
+          <div className={`mt-12 ${product.keyFeatures?.length > 0 ? 'grid grid-cols-1 gap-8 lg:gap-12 lg:grid-cols-[1.2fr_1fr]' : ''}`}>
+            <div className={product.keyFeatures?.length > 0 ? 'lg:pr-8' : ''}>
               <h2 className="text-2xl font-semibold text-gray-900 mb-5">
                 {t('productDetail.productDescription')}
               </h2>
@@ -374,29 +373,25 @@ const ProductDetail = () => {
                 </p>
               )}
             </div>
-
-            {/* Specifications */}
-            {product.specifications && product.specifications.length > 0 ? (
-                <div className="pt-8 mt-4 border-t border-gray-200 lg:pt-0 lg:mt-0 lg:border-t-0 lg:border-l lg:pl-10 lg:border-gray-200">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-5">
-                    {t('productDetail.detailedSpecifications')}
-                  </h2>
-                  <dl className="space-y-5">
-                    {product.specifications.map((spec, index) => (
-                      <div key={index} className="flex flex-row justify-between gap-6 border-b border-gray-200 pb-5">
-                        <dt className="text-base font-medium text-gray-600">
-                          {spec.label}
-                        </dt>
-                        <dd className="text-base text-gray-900">
-                          {spec.value}
-                        </dd>
-                      </div>
-                    ))}
-                    </dl>
-                </div>
-              ) : (
-                <div />
-              )}
+            {product.keyFeatures?.length > 0 && (
+              <div className="pt-8 mt-4 border-t border-gray-200 lg:pt-0 lg:mt-0 lg:border-t-0 lg:border-l lg:pl-10 lg:border-gray-200">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-5">
+                  {t('productDetail.keyFeatures')}
+                </h2>
+                <dl className="space-y-0">
+                  {product.keyFeatures.map((kf, index) => (
+                    <div key={index} className="grid grid-cols-[10rem_1fr] gap-6 py-4 border-b border-gray-200 items-baseline">
+                      <dt className="text-base font-medium text-gray-600 shrink-0">
+                        {kf.label}
+                      </dt>
+                      <dd className="text-base text-gray-900 text-left min-w-0">
+                        {kf.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
 
           {/* Feature Details with Images (mode: imageOnly | imageText) */}
@@ -417,11 +412,11 @@ const ProductDetail = () => {
                       : detail.image?.url
                     if (detail.mode === 'imageOnly') {
                       return (
-                        <div key={detail.order ?? imageUrl} className="w-full h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50">
+                        <div key={detail.order ?? imageUrl} className="w-full h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50 flex items-center justify-center">
                           <img
                             src={imageUrl}
                             alt=""
-                            className="w-full h-full object-cover"
+                            className="max-w-full max-h-full object-contain"
                           />
                         </div>
                       )
@@ -433,11 +428,11 @@ const ProductDetail = () => {
                           index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
                         }`}
                       >
-                        <div className="flex-1 w-full min-w-0 h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50">
+                        <div className="flex-1 w-full min-w-0 h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50 flex items-center justify-center">
                           <img
                             src={imageUrl}
                             alt={detail.title || ''}
-                            className="w-full h-full object-cover"
+                            className="max-w-full max-h-full object-contain"
                           />
                         </div>
                         <div className="flex-1">
@@ -456,6 +451,27 @@ const ProductDetail = () => {
                     )
                   })}
               </div>
+            </div>
+          )}
+
+          {/* Detail Specification - above Customer Reviews (only when specs exist) */}
+          {product.specifications?.length > 0 && (
+            <div className="mt-12 border-t border-gray-200 pt-12">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-5">
+                {t('productDetail.detailedSpecifications')}
+              </h2>
+              <dl className="space-y-0">
+                {product.specifications.map((spec, index) => (
+                  <div key={index} className="grid grid-cols-[10rem_1fr] gap-6 py-4 border-b border-gray-200 items-baseline">
+                    <dt className="text-base font-medium text-gray-600 shrink-0">
+                      {spec.label}
+                    </dt>
+                    <dd className="text-base text-gray-900 text-left min-w-0">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           )}
 
