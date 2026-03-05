@@ -16,7 +16,7 @@ const ProductGrid = () => {
   useEffect(() => {
     let cancelled = false
     setLoading(true)
-    getProducts({ isFeatured: true, limit: 6 })
+    getProducts({ isFeatured: true, limit: 8 })
       .then((result) => {
         if (!cancelled) {
           setProducts(result.data)
@@ -64,15 +64,15 @@ const ProductGrid = () => {
 
         {/* Loading Skeleton */}
         {loading && (
-          <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
+          <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
+            {[1, 2, 3, 4].map((n) => (
               <div key={n} className="rounded-2xl bg-gray-200 animate-pulse h-96" />
             ))}
           </div>
         )}
 
         {!loading && products.length > 0 && (
-          <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+          <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
             {products.map((product, index) => {
               const originalPrice = product.price || 0
               const discount = product.discount || 0
@@ -109,7 +109,7 @@ const ProductGrid = () => {
                         {product.catalogue?.title || product.brand || ''}
                       </span>
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2 line-clamp-2">
                       {product.name}
                     </h3>
                     <p className="text-sm text-gray-600 mb-4 line-clamp-2">

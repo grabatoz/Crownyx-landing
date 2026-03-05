@@ -171,7 +171,7 @@ const ProductsPage = () => {
 
           {/* Products Grid View */}
           {viewMode === 'grid' && products.length > 0 && (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {products.map((product, index) => {
                 const originalPrice = product.price || 0
                 const discount = product.discount || 0
@@ -209,7 +209,7 @@ const ProductsPage = () => {
                           </span>
                         </div>
 
-                        <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                        <h3 className="text-xl font-semibold text-gray-900 mb-2 line-clamp-2">
                           {product.name}
                         </h3>
 
@@ -293,7 +293,7 @@ const ProductsPage = () => {
                               )}
                             </div>
 
-                            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                            <h3 className="text-xl font-semibold text-gray-900 mb-2 line-clamp-2">
                               {product.name}
                             </h3>
 

@@ -19,9 +19,13 @@ const ProductDetail = () => {
   const [similarProducts, setSimilarProducts] = useState([])
   const [inStoreModalOpen, setInStoreModalOpen] = useState(false)
   const [fullscreenImageOpen, setFullscreenImageOpen] = useState(false)
+  const [imageGalleryHovered, setImageGalleryHovered] = useState(false)
+  const lastManualChangeRef = useRef(0)
   const thumbnailRefs = useRef([])
   const thumbnailContainerRef = useRef(null)
-  const [hasMoreThumbnails, setHasMoreThumbnails] = useState(false)
+
+  const PAUSE_AFTER_MANUAL_MS = 10000
+  const markManualChange = () => { lastManualChangeRef.current = Date.now() }
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -59,25 +63,17 @@ const ProductDetail = () => {
     return () => { cancelled = true }
   }, [product?.id, product?.catalogueId])
 
-  useEffect(() => {
-    const el = thumbnailContainerRef.current
-    if (!el) return
-    const check = () => setHasMoreThumbnails(el.scrollHeight > el.clientHeight)
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [product?.id, product?.images?.length])
-
-  // Auto-rotate main image every 5 seconds (paused when fullscreen is open)
+  // Auto-rotate main image every 5 seconds (paused when fullscreen, hover, or recent manual change)
   const imageCount = product?.images?.length || (product?.image ? 1 : 0)
   useEffect(() => {
     if (imageCount <= 1 || fullscreenImageOpen) return
     const timer = setInterval(() => {
+      if (imageGalleryHovered) return
+      if (Date.now() - lastManualChangeRef.current < PAUSE_AFTER_MANUAL_MS) return
       setSelectedImageIndex((prev) => (prev + 1) % imageCount)
     }, 5000)
     return () => clearInterval(timer)
-  }, [imageCount, fullscreenImageOpen])
+  }, [imageCount, fullscreenImageOpen, imageGalleryHovered])
 
   useEffect(() => {
     if (!fullscreenImageOpen) return
@@ -90,6 +86,26 @@ const ProductDetail = () => {
       window.removeEventListener('keydown', handleEsc)
     }
   }, [fullscreenImageOpen])
+
+  // Handle ArrowUp/ArrowDown to change image and pause auto-rotate
+  useEffect(() => {
+    if (!product || imageCount <= 1) return
+    const handleKey = (e) => {
+      const target = document.activeElement
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setSelectedImageIndex((prev) => (prev - 1 + imageCount) % imageCount)
+        markManualChange()
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setSelectedImageIndex((prev) => (prev + 1) % imageCount)
+        markManualChange()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [product?.id, imageCount])
 
   // Handle products — images are already normalized to URL strings by productService
   const getProductImages = () => {
@@ -158,13 +174,33 @@ const ProductDetail = () => {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
             {/* Left column: Image only */}
             <div>
-            {/* Image Gallery - thumbnails on left (same height as main image), main image on right */}
-            <div className="flex flex-row gap-3 items-stretch">
+            {/* Image Gallery - thumbnails on left (fixed height, scrollable) with up/down buttons, main image on right */}
+            <div
+              className="flex flex-row gap-3 items-start"
+              onMouseEnter={() => setImageGalleryHovered(true)}
+              onMouseLeave={() => setImageGalleryHovered(false)}
+            >
               {images.length > 1 && (
-                <div className="flex flex-col gap-2 flex-shrink-0 w-20 relative">
+                <div className="flex flex-col gap-2 flex-shrink-0 w-20 items-center">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      markManualChange()
+                      const next = (selectedImageIndex - 1 + images.length) % images.length
+                      setSelectedImageIndex(next)
+                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                    }}
+                    className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    aria-label={t('common.previousImage')}
+                  >
+                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+                    </svg>
+                  </button>
                   <div
                     ref={thumbnailContainerRef}
-                    className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto pr-1"
+                    className="flex flex-col gap-2 overflow-y-auto pr-1 h-[360px] shrink-0"
                   >
                     {images.map((image, index) => (
                       <button
@@ -172,10 +208,11 @@ const ProductDetail = () => {
                         ref={(el) => { thumbnailRefs.current[index] = el }}
                         type="button"
                         onClick={() => {
+                          markManualChange()
                           setSelectedImageIndex(index)
                           thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
                         }}
-                        className={`flex-1 min-h-[4rem] overflow-hidden rounded-lg border-2 transition-all shrink-0 ${
+                        className={`h-16 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 flex-shrink-0 ${
                           selectedImageIndex === index
                             ? 'border-[#3b82f6] ring-2 ring-[#3b82f6]/40'
                             : 'border-gray-200 hover:border-[#3b82f6]/60'
@@ -189,20 +226,29 @@ const ProductDetail = () => {
                       </button>
                     ))}
                   </div>
-                  {hasMoreThumbnails && (
-                    <div className="absolute bottom-0 left-0 right-2 h-8 bg-gradient-to-t from-white to-transparent pointer-events-none flex items-end justify-center pb-0.5">
-                      <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      markManualChange()
+                      const next = (selectedImageIndex + 1) % images.length
+                      setSelectedImageIndex(next)
+                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                    }}
+                    className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    aria-label={t('common.nextImage')}
+                  >
+                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
                 </div>
               )}
               <div
                 role="button"
                 tabIndex={0}
-                onClick={() => setFullscreenImageOpen(true)}
-                onKeyDown={(e) => e.key === 'Enter' && setFullscreenImageOpen(true)}
+                onClick={() => { markManualChange(); setFullscreenImageOpen(true) }}
+                onKeyDown={(e) => e.key === 'Enter' && (markManualChange(), setFullscreenImageOpen(true))}
                 className="flex-1 min-w-0 relative w-full max-w-[480px] aspect-[4/3] overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
               >
                 <img
@@ -211,36 +257,6 @@ const ProductDetail = () => {
                   alt={product.name}
                   className="h-full w-full object-contain animate-product-image-fade"
                 />
-                {images.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setSelectedImageIndex((prev) => (prev - 1 + images.length) % images.length)
-                      }}
-                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center hover:bg-white transition-colors"
-                      aria-label={t('common.previousImage')}
-                    >
-                      <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setSelectedImageIndex((prev) => (prev + 1) % images.length)
-                      }}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center hover:bg-white transition-colors"
-                      aria-label={t('common.nextImage')}
-                    >
-                      <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </button>
-                  </>
-                )}
               </div>
             </div>
             </div>
@@ -253,7 +269,7 @@ const ProductDetail = () => {
                 </span>
               </div>
               
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">
+              <h1 className="text-[1.20rem] font-bold text-gray-900 mb-4">
                 {product.name}
               </h1>
 
@@ -290,7 +306,7 @@ const ProductDetail = () => {
               )}
 
               {product.tagline && (
-                <p className="text-xl text-gray-600 mb-6">
+                <p className="text-[1rem] text-gray-600 mb-6">
                   {product.tagline}
                 </p>
               )}
@@ -299,20 +315,20 @@ const ProductDetail = () => {
               <div className="mb-6 p-5 bg-gray-50 rounded-lg">
                 {discount > 0 && (
                   <div className="flex items-center gap-3 mb-3">
-                    <span className="inline-flex items-center rounded-full bg-red-100 px-4 py-2 text-base font-semibold text-red-800">
+                    <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-800">
                       {discount}% {t('common.off')}
                     </span>
-                    <span className="text-lg text-gray-500 line-through">
+                    <span className="text-base text-gray-500 line-through">
                       {formatPrice(originalPrice)}
                     </span>
                   </div>
                 )}
                 <div className="flex items-baseline gap-3">
-                  <span className="text-5xl font-bold text-gray-900">
+                  <span className="text-2xl font-bold text-gray-900">
                     {formatPrice(discountedPrice)}
                   </span>
                   {discount > 0 && (
-                    <span className="text-lg text-blue-600 font-semibold">
+                    <span className="text-base text-blue-600 font-semibold">
                       {t('common.save')} {formatPrice(originalPrice - discountedPrice)}
                     </span>
                   )}
@@ -367,7 +383,7 @@ const ProductDetail = () => {
                   </h2>
                   <dl className="space-y-5">
                     {product.specifications.map((spec, index) => (
-                      <div key={index} className="flex justify-between border-b border-gray-200 pb-5">
+                      <div key={index} className="flex flex-row justify-between gap-6 border-b border-gray-200 pb-5">
                         <dt className="text-base font-medium text-gray-600">
                           {spec.label}
                         </dt>
