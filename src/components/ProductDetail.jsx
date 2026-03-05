@@ -9,6 +9,19 @@ import { getProductById, getProducts } from '../services/productService'
 const MAX_REVIEWS = 20
 const INITIAL_REVIEWS = 3
 
+const PlayIconOverlay = ({ size = 'md', className = '' }) => {
+  const isSmall = size === 'sm'
+  return (
+    <div className={`absolute inset-0 flex items-center justify-center bg-gray-500/15 rounded-lg pointer-events-none ${className}`}>
+      <div className={`rounded-full bg-white/95 flex items-center justify-center shadow-lg ${isSmall ? 'w-8 h-8' : 'w-10 h-10 sm:w-14 sm:h-14'}`}>
+        <svg className={`text-gray-900 ml-0.5 fill-current ${isSmall ? 'w-4 h-4' : 'w-5 h-5 sm:w-6 sm:h-6'}`} viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </div>
+    </div>
+  )
+}
+
 const ProductDetail = () => {
   const { t } = useTranslation()
   const { id } = useParams()
@@ -23,6 +36,12 @@ const ProductDetail = () => {
   const lastManualChangeRef = useRef(0)
   const thumbnailRefs = useRef([])
   const thumbnailContainerRef = useRef(null)
+  const mainVideoRef = useRef(null)
+  const fullscreenVideoRef = useRef(null)
+  const featureVideoRefs = useRef({})
+  const [mainVideoPlaying, setMainVideoPlaying] = useState(false)
+  const [fullscreenVideoPlaying, setFullscreenVideoPlaying] = useState(false)
+  const [featureVideoPlayingKey, setFeatureVideoPlayingKey] = useState(null)
 
   const PAUSE_AFTER_MANUAL_MS = 10000
   const markManualChange = () => { lastManualChangeRef.current = Date.now() }
@@ -66,6 +85,11 @@ const ProductDetail = () => {
   // Auto-rotate main image every 5 seconds (paused when fullscreen, hover, or recent manual change)
   const imageCount = product?.images?.length || (product?.image ? 1 : 0)
   useEffect(() => {
+    setMainVideoPlaying(false)
+    if (fullscreenImageOpen) setFullscreenVideoPlaying(false)
+  }, [selectedImageIndex, fullscreenImageOpen])
+
+  useEffect(() => {
     if (imageCount <= 1 || fullscreenImageOpen) return
     const timer = setInterval(() => {
       if (imageGalleryHovered) return
@@ -106,6 +130,12 @@ const ProductDetail = () => {
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
   }, [product?.id, imageCount])
+
+  const isVideoUrl = (url) => {
+    if (!url || typeof url !== 'string') return false
+    const u = url.toLowerCase()
+    return /\.(mp4|webm|mov|ogg|ogv)(\?|$)/.test(u) || u.includes('/video/')
+  }
 
   // Handle products — images are already normalized to URL strings by productService
   const getProductImages = () => {
@@ -202,29 +232,45 @@ const ProductDetail = () => {
                     ref={thumbnailContainerRef}
                     className="flex flex-col gap-2 overflow-y-auto pr-1 h-[360px] shrink-0"
                   >
-                    {images.map((image, index) => (
-                      <button
-                        key={index}
-                        ref={(el) => { thumbnailRefs.current[index] = el }}
-                        type="button"
-                        onClick={() => {
-                          markManualChange()
-                          setSelectedImageIndex(index)
-                          thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
-                        }}
-                        className={`h-16 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 flex-shrink-0 ${
-                          selectedImageIndex === index
-                            ? 'border-[#3b82f6] ring-2 ring-[#3b82f6]/40'
-                            : 'border-gray-200 hover:border-[#3b82f6]/60'
-                        }`}
-                      >
-                        <img
-                          src={image}
-                          alt={t('common.productViewAlt', { name: product.name, num: index + 1 })}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ))}
+                    {images.map((media, index) => {
+                      const isVideo = isVideoUrl(media)
+                      return (
+                        <button
+                          key={index}
+                          ref={(el) => { thumbnailRefs.current[index] = el }}
+                          type="button"
+                          onClick={() => {
+                            markManualChange()
+                            setSelectedImageIndex(index)
+                            thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                          }}
+                          className={`h-16 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 flex-shrink-0 relative ${
+                            selectedImageIndex === index
+                              ? 'border-[#3b82f6] ring-2 ring-[#3b82f6]/40'
+                              : 'border-gray-200 hover:border-[#3b82f6]/60'
+                          }`}
+                        >
+                          {isVideo ? (
+                            <>
+                              <video
+                                src={media}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="h-full w-full object-cover"
+                              />
+                              <PlayIconOverlay size="sm" />
+                            </>
+                          ) : (
+                            <img
+                              src={media}
+                              alt={t('common.productViewAlt', { name: product.name, num: index + 1 })}
+                              className="h-full w-full object-cover"
+                            />
+                          )}
+                        </button>
+                      )
+                    })}
                   </div>
                   <button
                     type="button"
@@ -247,16 +293,56 @@ const ProductDetail = () => {
               <div
                 role="button"
                 tabIndex={0}
-                onClick={() => { markManualChange(); setFullscreenImageOpen(true) }}
-                onKeyDown={(e) => e.key === 'Enter' && (markManualChange(), setFullscreenImageOpen(true))}
+                onClick={() => {
+                  markManualChange()
+                  if (!isVideoUrl(images[selectedImageIndex])) setFullscreenImageOpen(true)
+                }}
+                onKeyDown={(e) => e.key === 'Enter' && !isVideoUrl(images[selectedImageIndex]) && setFullscreenImageOpen(true)}
                 className="flex-1 min-w-0 relative w-full max-w-[480px] aspect-[4/3] overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
               >
-                <img
-                  key={selectedImageIndex}
-                  src={images[selectedImageIndex]}
-                  alt={product.name}
-                  className="h-full w-full object-contain animate-product-image-fade"
-                />
+                {isVideoUrl(images[selectedImageIndex]) ? (
+                  <>
+                    <video
+                      key={selectedImageIndex}
+                      ref={mainVideoRef}
+                      src={images[selectedImageIndex]}
+                      controls={mainVideoPlaying}
+                      controlsList="nodownload noplaybackrate"
+                      disablePictureInPicture
+                      playsInline
+                      className="h-full w-full object-contain animate-product-image-fade"
+                      onPlay={() => setMainVideoPlaying(true)}
+                      onPause={() => setMainVideoPlaying(false)}
+                      onEnded={() => setMainVideoPlaying(false)}
+                    />
+                    {!mainVideoPlaying && (
+                      <div
+                        className="absolute inset-0 cursor-pointer z-10"
+                        onClick={(e) => { e.stopPropagation(); mainVideoRef.current?.play() }}
+                        aria-hidden
+                      >
+                        <PlayIconOverlay />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setFullscreenImageOpen(true) }}
+                      className="absolute top-2 right-2 z-10 w-9 h-9 rounded-lg bg-black/50 hover:bg-black/70 flex items-center justify-center text-white transition-colors"
+                      aria-label={t('common.imageFullscreenView')}
+                    >
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                      </svg>
+                    </button>
+                  </>
+                ) : (
+                  <img
+                    key={selectedImageIndex}
+                    src={images[selectedImageIndex]}
+                    alt={product.name}
+                    className="h-full w-full object-contain animate-product-image-fade"
+                  />
+                )}
               </div>
             </div>
             </div>
@@ -406,14 +492,48 @@ const ProductDetail = () => {
                     const imageUrl = typeof detail.image === 'string'
                       ? detail.image
                       : detail.image?.url
+                    const mediaKey = `${detail.order ?? index}-${imageUrl}`
+                    const isVideo = isVideoUrl(imageUrl)
+                    const isPlaying = featureVideoPlayingKey === mediaKey
+                    const renderFeatureMedia = () => (
+                      <div className="relative w-full h-full min-h-0 flex items-center justify-center">
+                        {isVideo ? (
+                          <>
+                            <video
+                              ref={(el) => { featureVideoRefs.current[mediaKey] = el }}
+                              src={imageUrl}
+                              controls={isPlaying}
+                              controlsList="nodownload noplaybackrate"
+                              disablePictureInPicture
+                              playsInline
+                              className="w-full h-full object-contain"
+                              onPlay={() => setFeatureVideoPlayingKey(mediaKey)}
+                              onPause={() => setFeatureVideoPlayingKey(null)}
+                              onEnded={() => setFeatureVideoPlayingKey(null)}
+                            />
+                            {!isPlaying && (
+                              <div
+                                className="absolute inset-0 cursor-pointer z-10 flex items-center justify-center"
+                                onClick={() => featureVideoRefs.current[mediaKey]?.play()}
+                                aria-hidden
+                              >
+                                <PlayIconOverlay />
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <img
+                            src={imageUrl}
+                            alt={detail.title || ''}
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        )}
+                      </div>
+                    )
                     if (detail.mode === 'imageOnly') {
                       return (
                         <div key={detail.order ?? imageUrl} className="w-full h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50 flex items-center justify-center">
-                          <img
-                            src={imageUrl}
-                            alt=""
-                            className="max-w-full max-h-full object-contain"
-                          />
+                          {renderFeatureMedia()}
                         </div>
                       )
                     }
@@ -425,11 +545,7 @@ const ProductDetail = () => {
                         }`}
                       >
                         <div className="flex-1 w-full min-w-0 h-[480px] overflow-hidden rounded-lg shadow-lg bg-gray-50 flex items-center justify-center">
-                          <img
-                            src={imageUrl}
-                            alt={detail.title || ''}
-                            className="max-w-full max-h-full object-contain"
-                          />
+                          {renderFeatureMedia()}
                         </div>
                         <div className="flex-1">
                           {detail.title && (
@@ -696,13 +812,39 @@ const ProductDetail = () => {
               </button>
             </>
           )}
-          <img
-            src={images[selectedImageIndex]}
-            alt={product.name}
-            className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain"
-            onClick={(e) => e.stopPropagation()}
-            draggable={false}
-          />
+          {isVideoUrl(images[selectedImageIndex]) ? (
+            <div className="relative flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+              <video
+                ref={fullscreenVideoRef}
+                src={images[selectedImageIndex]}
+                controls={fullscreenVideoPlaying}
+                controlsList="nodownload noplaybackrate"
+                disablePictureInPicture
+                playsInline
+                className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain"
+                onPlay={() => setFullscreenVideoPlaying(true)}
+                onPause={() => setFullscreenVideoPlaying(false)}
+                onEnded={() => setFullscreenVideoPlaying(false)}
+              />
+              {!fullscreenVideoPlaying && (
+                <div
+                  className="absolute inset-0 flex items-center justify-center cursor-pointer"
+                  onClick={() => fullscreenVideoRef.current?.play()}
+                  aria-hidden
+                >
+                  <PlayIconOverlay className="!bg-gray-500/20" />
+                </div>
+              )}
+            </div>
+          ) : (
+            <img
+              src={images[selectedImageIndex]}
+              alt={product.name}
+              className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain"
+              onClick={(e) => e.stopPropagation()}
+              draggable={false}
+            />
+          )}
         </div>
       )}
     </div>

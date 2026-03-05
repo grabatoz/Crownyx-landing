@@ -33,7 +33,9 @@ function normalizeFeature(raw) {
   if (!raw || typeof raw !== 'object') return null
   const title = raw.title != null ? String(raw.title).trim() : ''
   const description = raw.description != null ? String(raw.description).trim() : ''
-  return { title, description, icon: raw.icon != null ? String(raw.icon).trim() : '' }
+  const titleAr = raw.titleAr != null ? String(raw.titleAr).trim() : ''
+  const descriptionAr = raw.descriptionAr != null ? String(raw.descriptionAr).trim() : ''
+  return { title, description, titleAr, descriptionAr, icon: raw.icon != null ? String(raw.icon).trim() : '' }
 }
 
 const DAY_KEYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
@@ -45,9 +47,10 @@ function normalizeStore(raw) {
         DAY_KEYS.map((day) => [day, raw.workingHours[day] != null ? String(raw.workingHours[day]).trim() : '—'])
       )
     : {}
+  const rawLogo = raw.logoUrl != null ? String(raw.logoUrl).trim() : ''
   return {
     brandName: raw.brandName != null ? String(raw.brandName).trim() : '',
-    logoUrl: raw.logoUrl != null ? String(raw.logoUrl).trim() : '',
+    logoUrl: rawLogo ? resolveLogoUrl(rawLogo) : '',
     locationName: raw.locationName != null ? String(raw.locationName).trim() : '',
     address: raw.address != null ? String(raw.address).trim() : '',
     directionsLink: raw.directionsLink != null ? String(raw.directionsLink).trim() : '',
@@ -91,6 +94,12 @@ export async function getPublicBranding() {
     const featuresSubtitle =
       (data.whyChooseSubtitle != null ? String(data.whyChooseSubtitle).trim() : '') ||
       (data.featuresSubtitle != null ? String(data.featuresSubtitle).trim() : '')
+    const featuresTitleAr =
+      (data.whyChooseTitleAr != null ? String(data.whyChooseTitleAr).trim() : '') ||
+      (data.featuresTitleAr != null ? String(data.featuresTitleAr).trim() : '')
+    const featuresSubtitleAr =
+      (data.whyChooseSubtitleAr != null ? String(data.whyChooseSubtitleAr).trim() : '') ||
+      (data.featuresSubtitleAr != null ? String(data.featuresSubtitleAr).trim() : '')
 
     const rawStores = Array.isArray(data.stores) ? data.stores : []
     const stores = rawStores.map(normalizeStore).filter((s) => s && (s.brandName || s.locationName))
@@ -120,6 +129,8 @@ export async function getPublicBranding() {
       navbarIconColor: data.navbarIconColor != null ? String(data.navbarIconColor).trim() : '#1f2937',
       featuresTitle,
       featuresSubtitle,
+      featuresTitleAr,
+      featuresSubtitleAr,
       features,
       stores,
     }

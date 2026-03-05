@@ -5,10 +5,10 @@ import SectionDivider from './SectionDivider'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
 
 const DEFAULT_FEATURES = [
-  { title: 'Advanced Technology', description: 'Cutting-edge innovation for superior performance', icon: '⚡' },
-  { title: 'Premium Quality', description: 'Built with the finest materials and craftsmanship', icon: '✨' },
-  { title: 'Expert Support', description: '24/7 dedicated customer service and technical assistance', icon: '🛡️' },
-  { title: 'Global Warranty', description: 'Comprehensive warranty coverage worldwide', icon: '🌍' },
+  { title: 'Advanced Technology', description: 'Cutting-edge innovation for superior performance', titleAr: 'تقنية متقدمة', descriptionAr: 'ابتكار متطور لأداءٍ فائق', icon: '⚡' },
+  { title: 'Premium Quality', description: 'Built with the finest materials and craftsmanship', titleAr: 'جودة متميزة', descriptionAr: 'مصنوع من أفضل المواد والحرفية', icon: '✨' },
+  { title: 'Expert Support', description: '24/7 dedicated customer service and technical assistance', titleAr: 'دعم خبراء', descriptionAr: 'خدمة عملاء ودعم فني على مدار الساعة', icon: '🛡️' },
+  { title: 'Global Warranty', description: 'Comprehensive warranty coverage worldwide', titleAr: 'ضمان عالمي', descriptionAr: 'تغطية ضمان شاملة في جميع أنحاء العالم', icon: '🌍' },
 ]
 
 const ICON_MAP = {
@@ -26,15 +26,25 @@ function featureIcon(icon) {
 }
 
 const Features = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const branding = useBranding()
   const [headerRef, isHeaderVisible] = useScrollAnimation({ threshold: 0.1, resetOnExit: true })
 
-  const sectionTitle = (branding?.featuresTitle && branding.featuresTitle) || t('features.title')
-  const sectionSubtitle = (branding?.featuresSubtitle && branding.featuresSubtitle) || t('features.subtitle')
+  const isAr = i18n?.language === 'ar'
+  const sectionTitle =
+    (isAr && branding?.featuresTitleAr && branding.featuresTitleAr) ||
+    (branding?.featuresTitle && branding.featuresTitle) ||
+    t('features.title')
+  const sectionSubtitle =
+    (isAr && branding?.featuresSubtitleAr && branding.featuresSubtitleAr) ||
+    (branding?.featuresSubtitle && branding.featuresSubtitle) ||
+    t('features.subtitle')
   const features = (branding?.features && branding.features.length > 0)
     ? branding.features
     : DEFAULT_FEATURES
+
+  const getFeatureTitle = (f) => (isAr && f.titleAr) ? f.titleAr : f.title
+  const getFeatureDescription = (f) => (isAr && f.descriptionAr) ? f.descriptionAr : f.description
 
   return (
     <section id="features" className="relative bg-[#f9fafb] pt-16 pb-24 sm:pt-20 sm:pb-32 overflow-hidden section-continuity -mt-16">
@@ -59,10 +69,10 @@ const Features = () => {
                 {featureIcon(feature.icon) || '✨'}
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                {feature.title}
+                {getFeatureTitle(feature)}
               </h3>
               <p className="text-sm text-gray-600 flex-grow">
-                {feature.description}
+                {getFeatureDescription(feature)}
               </p>
             </div>
           ))}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBranding } from '../contexts/BrandingContext'
+import storeLogo from '../assets/images/crownyx.svg'
 
 const DAY_LABELS = {
   monday: 'common.days.monday',
@@ -99,19 +100,11 @@ const InStoreModal = ({ isOpen, onClose }) => {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        {store.logoUrl ? (
-                          <img
-                            src={store.logoUrl}
-                            alt={store.brandName}
-                            className="w-12 h-12 rounded-lg object-contain flex-shrink-0"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 rounded-lg bg-gray-200 flex items-center justify-center flex-shrink-0">
-                            <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
-                          </div>
-                        )}
+                        <img
+                          src={storeLogo}
+                          alt={store.brandName}
+                          className="w-12 h-12 rounded-lg object-contain flex-shrink-0"
+                        />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-gray-900 truncate">
                             {store.brandName || store.locationName}
@@ -130,7 +123,13 @@ const InStoreModal = ({ isOpen, onClose }) => {
               <div className="flex-1 overflow-y-auto p-6">
                 {selectedStore && (
                   <div className="space-y-6">
-                    <div>
+                    <div className="flex items-start gap-4">
+                      <img
+                        src={storeLogo}
+                        alt={selectedStore.brandName}
+                        className="w-14 h-14 rounded-lg object-contain flex-shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
                       <h3 className="text-lg font-bold text-gray-900 mb-1">
                         {selectedStore.brandName}
                         {selectedStore.locationName && `, ${selectedStore.locationName}`}
@@ -152,6 +151,7 @@ const InStoreModal = ({ isOpen, onClose }) => {
                           {t('productDetail.getDirections')}
                         </a>
                       )}
+                      </div>
                     </div>
 
                     {selectedStore.workingHours && Object.keys(selectedStore.workingHours).length > 0 && (

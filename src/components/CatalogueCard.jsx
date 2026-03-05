@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import AnimatedCard from './AnimatedCard'
+import { saveCatalogueListScroll } from './ScrollToTop'
 
 /** Detect mobile (< 640px, matches Tailwind's sm breakpoint) */
 export function useIsMobile() {
@@ -101,6 +102,10 @@ const CatalogueCard = ({
     </div>
   )
 
+  const handleCatalogueClick = useCallback(() => {
+    saveCatalogueListScroll()
+  }, [])
+
   // When internalLink is provided (e.g. from FullCatalogue), always use that
   if (internalLink) {
     return (
@@ -110,7 +115,7 @@ const CatalogueCard = ({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
       >
-        <Link to={internalLink} className="block">
+        <Link to={internalLink} className="block" onClick={handleCatalogueClick}>
           {cardInner}
         </Link>
       </AnimatedCard>
@@ -130,7 +135,7 @@ const CatalogueCard = ({
           {cardInner}
         </a>
       ) : (
-        <Link to={item.ctaLink || `/catalogue/${item.id}`} className="block">
+        <Link to={item.ctaLink || `/catalogue/${item.id}`} className="block" onClick={item.ctaLink?.startsWith('http') ? undefined : handleCatalogueClick}>
           {cardInner}
         </Link>
       )}
