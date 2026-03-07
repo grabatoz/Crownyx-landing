@@ -241,7 +241,7 @@ const Hero = () => {
           dir={isArabic ? 'rtl' : 'ltr'}
         >
           {/* 1. Title - always shown */}
-          <h1 className="text-xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl lg:text-5xl">
+          <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl md:text-3xl lg:text-4xl">
             {isArabic ? (currentSlide.titleAr || currentSlide.title) : (currentSlide.title || currentSlide.titleAr)}
           </h1>
           {/* 2. Subtitle */}

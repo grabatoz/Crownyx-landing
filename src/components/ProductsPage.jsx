@@ -209,7 +209,7 @@ const ProductsPage = () => {
                           </span>
                         </div>
 
-                        <h3 className="text-xl font-semibold text-gray-900 mb-2 line-clamp-2">
+                        <h3 className="text-[1.20rem] font-semibold text-gray-900 mb-2 line-clamp-2">
                           {product.name}
                         </h3>
 
@@ -293,7 +293,7 @@ const ProductsPage = () => {
                               )}
                             </div>
 
-                            <h3 className="text-xl font-semibold text-gray-900 mb-2 line-clamp-2">
+                            <h3 className="text-[1.20rem] font-semibold text-gray-900 mb-2 line-clamp-2">
                               {product.name}
                             </h3>
 
