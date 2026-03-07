@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BrandingProvider } from './contexts/BrandingContext'
 import { CatalogueProvider } from './contexts/CatalogueContext'
+import { MenuProvider } from './contexts/MenuContext'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Features from './components/Features'
@@ -49,6 +50,7 @@ function App() {
     <Router>
       <BrandingProvider>
           <CatalogueProvider>
+          <MenuProvider>
           <div className="min-h-screen bg-[#f9fafb]" dir={isRTL ? 'rtl' : 'ltr'}>
           <ScrollToTop />
           <Header />
@@ -64,6 +66,7 @@ function App() {
           </Routes>
           <BackToTop />
         </div>
+          </MenuProvider>
           </CatalogueProvider>
       </BrandingProvider>
     </Router>

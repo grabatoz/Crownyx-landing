@@ -118,7 +118,7 @@ const ProductsPage = () => {
               {t('common.back')}
             </button>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
               <div>
                 <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl">
                   {t('productsPage.title')}
@@ -130,34 +130,36 @@ const ProductsPage = () => {
                 )}
               </div>
 
-              {/* View Toggle */}
-              <div className="mt-4 sm:mt-0 flex items-center gap-2 bg-white rounded-lg p-1 shadow-sm ring-1 ring-gray-900/5">
+              {/* View Toggle - right-aligned on mobile to match desktop */}
+              <div className="flex sm:mt-0 sm:flex-none items-center justify-end sm:justify-start">
+                <div className="flex items-center gap-2 bg-white rounded-lg p-1 shadow-sm ring-1 ring-gray-900/5">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded-md transition-colors ${
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-md transition-colors ${
                     viewMode === 'grid'
                       ? 'bg-[#3b82f6] text-white'
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                   aria-label={t('catalogue.gridView')}
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                   </svg>
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-2 rounded-md transition-colors ${
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-md transition-colors ${
                     viewMode === 'list'
                       ? 'bg-[#3b82f6] text-white'
                       : 'text-gray-600 hover:bg-gray-100'
                   }`}
                   aria-label={t('catalogue.listView')}
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </button>
+              </div>
               </div>
             </div>
           </div>
@@ -171,7 +173,7 @@ const ProductsPage = () => {
 
           {/* Products Grid View */}
           {viewMode === 'grid' && products.length > 0 && (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {products.map((product, index) => {
                 const originalPrice = product.price || 0
                 const discount = product.discount || 0
@@ -202,22 +204,22 @@ const ProductsPage = () => {
                         />
                       </div>
 
-                      <div className="p-6">
+                      <div className="p-4 sm:p-6">
                         <div className="flex items-center justify-between mb-2">
                           <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
                             {product.catalogue?.title || product.brand || ''}
                           </span>
                         </div>
 
-                        <h3 className="text-[1.20rem] font-semibold text-gray-900 mb-2 line-clamp-2">
+                        <h3 className="text-sm sm:text-[1.20rem] font-semibold text-gray-900 mb-2 line-clamp-2">
                           {product.name}
                         </h3>
 
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                        <p className="text-xs sm:text-sm text-gray-600 mb-2 sm:mb-4 line-clamp-2">
                           {product.description}
                         </p>
 
-                        <div className="mb-4">
+                        <div className="mb-2 sm:mb-4">
                           {discount > 0 && (
                             <div className="flex items-center gap-2 mb-1">
                               <span className="text-xs text-gray-500 line-through">
@@ -226,7 +228,7 @@ const ProductsPage = () => {
                             </div>
                           )}
                           <div className="flex items-baseline gap-2">
-                            <span className="text-2xl font-bold text-gray-900">
+                            <span className="text-lg sm:text-2xl font-bold text-gray-900">
                               {formatPrice(discountedPrice)}
                             </span>
                             {discount > 0 && (
@@ -256,7 +258,7 @@ const ProductsPage = () => {
 
           {/* Products List View */}
           {viewMode === 'list' && products.length > 0 && (
-            <div className="space-y-4">
+            <div className="space-y-1.5 sm:space-y-4">
               {products.map((product, index) => {
                 const originalPrice = product.price || 0
                 const discount = product.discount || 0
@@ -271,8 +273,8 @@ const ProductsPage = () => {
                     className="group relative overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-lg transition-all duration-300 cursor-pointer"
                   >
                     <div onClick={() => handleProductClick(product)}>
-                      <div className="flex flex-col sm:flex-row">
-                        <div className="w-full sm:w-48 h-48 sm:h-auto overflow-hidden bg-gray-100 flex-shrink-0">
+                      <div className="flex flex-row">
+                        <div className="w-36 h-36 sm:w-56 sm:h-56 lg:w-72 lg:h-72 overflow-hidden bg-gray-100 flex-shrink-0 rounded-l-xl">
                           <img
                             src={getPrimaryImage(product)}
                             alt={product.name}
@@ -280,9 +282,9 @@ const ProductsPage = () => {
                           />
                         </div>
 
-                        <div className="flex-1 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
+                        <div className="flex-1 p-3 sm:p-6 flex flex-col min-w-0 justify-between">
+                          <div>
+                            <div className="flex items-center gap-2 mb-1 sm:mb-2">
                               <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
                                 {product.catalogue?.title || product.brand || ''}
                               </span>
@@ -293,23 +295,23 @@ const ProductsPage = () => {
                               )}
                             </div>
 
-                            <h3 className="text-[1.20rem] font-semibold text-gray-900 mb-2 line-clamp-2">
+                            <h3 className="text-sm sm:text-[1.20rem] font-semibold text-gray-900 mb-1 sm:mb-2 line-clamp-1 sm:line-clamp-2">
                               {product.name}
                             </h3>
 
-                            <p className="text-sm text-gray-600 mb-3">
+                            <p className="hidden sm:block text-sm text-gray-600 mb-3 line-clamp-2">
                               {product.description}
                             </p>
                           </div>
 
-                          <div className="flex flex-col items-start sm:items-end gap-3 mt-4 sm:mt-0">
-                            <div className="text-right">
+                          <div className="flex flex-col items-start gap-2 sm:gap-3 mt-2 sm:mt-4">
+                            <div>
                               {discount > 0 && (
                                 <p className="text-xs text-gray-500 line-through mb-1">
                                   {formatPrice(originalPrice)}
                                 </p>
                               )}
-                              <p className="text-2xl font-bold text-gray-900">
+                              <p className="text-base sm:text-2xl font-bold text-gray-900">
                                 {formatPrice(discountedPrice)}
                               </p>
                             </div>
@@ -319,7 +321,7 @@ const ProductsPage = () => {
                                 e.stopPropagation()
                                 handleProductClick(product)
                               }}
-                              className="rounded-md bg-[#3b82f6] px-6 py-2 text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors"
+                              className="rounded-md bg-[#3b82f6] px-4 sm:px-6 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors w-full sm:w-auto"
                             >
                               {t('catalogue.viewDetails')}
                             </button>

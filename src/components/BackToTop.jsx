@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useMenu } from '../contexts/MenuContext'
 
 const BackToTop = () => {
   const { t, i18n } = useTranslation()
+  const { isMenuOpen } = useMenu()
   const [isVisible, setIsVisible] = useState(false)
   const isRTL = i18n.language === 'ar'
 
@@ -32,7 +34,7 @@ const BackToTop = () => {
 
   return (
     <>
-      {isVisible && (
+      {isVisible && !isMenuOpen && (
         <button
           onClick={scrollToTop}
           className={`fixed bottom-8 z-50 p-4 rounded-full bg-[#3b82f6] text-white shadow-lg hover:bg-[#a855f7] focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:ring-offset-2 transition-all duration-300 hover:scale-110 active:scale-95 group ${

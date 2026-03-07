@@ -204,14 +204,14 @@ const ProductDetail = () => {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
             {/* Left column: Image only */}
             <div>
-            {/* Image Gallery - thumbnails on left (fixed height, scrollable) with up/down buttons, main image on right */}
+            {/* Image Gallery - mobile/tablet: main image top, thumbnails below; lg+: thumbnails left, main image right */}
             <div
-              className="flex flex-row gap-3 items-start"
+              className="flex flex-col lg:flex-row gap-3 lg:items-center"
               onMouseEnter={() => setImageGalleryHovered(true)}
               onMouseLeave={() => setImageGalleryHovered(false)}
             >
               {images.length > 1 && (
-                <div className="flex flex-col gap-2 flex-shrink-0 w-20 items-center">
+                <div className="flex flex-row lg:flex-col gap-2 flex-shrink-0 lg:w-20 w-full lg:order-1 order-2 items-center justify-center lg:justify-start">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -219,18 +219,34 @@ const ProductDetail = () => {
                       markManualChange()
                       const next = (selectedImageIndex - 1 + images.length) % images.length
                       setSelectedImageIndex(next)
-                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
                     }}
-                    className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    className="hidden lg:flex w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
                     aria-label={t('common.previousImage')}
                   >
                     <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
                     </svg>
                   </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      markManualChange()
+                      const prev = (selectedImageIndex - 1 + images.length) % images.length
+                      setSelectedImageIndex(prev)
+                      thumbnailRefs.current[prev]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+                    }}
+                    className="flex lg:hidden w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    aria-label={t('common.previousImage')}
+                  >
+                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l7-7-7-7" />
+                    </svg>
+                  </button>
                   <div
                     ref={thumbnailContainerRef}
-                    className="flex flex-col gap-2 overflow-y-auto pr-1 h-[360px] shrink-0"
+                    className="flex flex-row lg:flex-col gap-2 overflow-x-auto overflow-y-hidden lg:overflow-x-visible lg:overflow-y-auto pr-1 lg:h-[360px] py-2 lg:py-0 shrink-0 lg:max-h-[360px] max-w-full lg:max-w-none"
                   >
                     {images.map((media, index) => {
                       const isVideo = isVideoUrl(media)
@@ -242,7 +258,7 @@ const ProductDetail = () => {
                           onClick={() => {
                             markManualChange()
                             setSelectedImageIndex(index)
-                            thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                            thumbnailRefs.current[index]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
                           }}
                           className={`h-16 w-16 overflow-hidden rounded-lg border-2 transition-all shrink-0 flex-shrink-0 relative ${
                             selectedImageIndex === index
@@ -279,13 +295,29 @@ const ProductDetail = () => {
                       markManualChange()
                       const next = (selectedImageIndex + 1) % images.length
                       setSelectedImageIndex(next)
-                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
                     }}
-                    className="w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    className="hidden lg:flex w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
                     aria-label={t('common.nextImage')}
                   >
                     <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      markManualChange()
+                      const next = (selectedImageIndex + 1) % images.length
+                      setSelectedImageIndex(next)
+                      thumbnailRefs.current[next]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+                    }}
+                    className="flex lg:hidden w-8 h-8 rounded-full bg-white shadow-sm border border-gray-200 items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+                    aria-label={t('common.nextImage')}
+                  >
+                    <svg className="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
                 </div>
@@ -298,7 +330,7 @@ const ProductDetail = () => {
                   if (!isVideoUrl(images[selectedImageIndex])) setFullscreenImageOpen(true)
                 }}
                 onKeyDown={(e) => e.key === 'Enter' && !isVideoUrl(images[selectedImageIndex]) && setFullscreenImageOpen(true)}
-                className="flex-1 min-w-0 relative w-full max-w-[480px] aspect-[4/3] overflow-hidden rounded-lg bg-gray-100 group cursor-pointer"
+                className="flex-1 min-w-0 relative w-full max-w-[480px] aspect-[4/3] overflow-hidden rounded-lg bg-gray-100 group cursor-pointer order-1 lg:order-2"
               >
                 {isVideoUrl(images[selectedImageIndex]) ? (
                   <>
@@ -453,11 +485,30 @@ const ProductDetail = () => {
                   className="text-base text-gray-600 leading-relaxed prose prose-gray max-w-none prose-p:my-3"
                   dangerouslySetInnerHTML={{ __html: product.detailedDescription }}
                 />
-              ) : (
-                <p className="text-base text-gray-600 leading-relaxed">
-                  {product.description}
-                </p>
-              )}
+              ) : (() => {
+                const desc = product.description || ''
+                const items = desc
+                  .split(/\n|(?:\s+[–—-]\s+)|(?:\s+•\s+)/)
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                if (items.length > 1) {
+                  return (
+                    <ul className="space-y-2 text-base text-gray-600 leading-relaxed list-none">
+                      {items.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-[#3b82f6] mt-1.5 shrink-0">•</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+                return (
+                  <p className="text-base text-gray-600 leading-relaxed">
+                    {product.description}
+                  </p>
+                )
+              })()}
             </div>
             {product.keyFeatures?.length > 0 && (
               <div className="pt-8 mt-4 border-t border-gray-200 lg:pt-0 lg:mt-0 lg:border-t-0 lg:border-l lg:pl-10 lg:border-gray-200">

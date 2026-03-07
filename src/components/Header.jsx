@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../hooks/useLanguage'
 import { useBranding } from '../contexts/BrandingContext'
 import { useCatalogue } from '../contexts/CatalogueContext'
+import { useMenu } from '../contexts/MenuContext'
 import logoImage from '../assets/images/crownyx.png'
 import { resolveLogoUrl } from '../services/brandingService'
 
@@ -15,7 +16,7 @@ const Header = () => {
   const { currentLanguage, changeLanguage } = useLanguage()
   const branding = useBranding()
   const { catalogues } = useCatalogue()
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const { isMenuOpen: isDrawerOpen, setIsMenuOpen: setIsDrawerOpen } = useMenu()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
 
@@ -183,8 +184,8 @@ const Header = () => {
       >
         <div className="flex flex-col h-full" dir="ltr">
           {/* Header: Close + Menu label */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <span className="text-sm font-medium uppercase tracking-wider text-gray-500">{t('nav.menu') || 'Menu'}</span>
+          <div className="flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
+            <span className="text-xs sm:text-sm font-medium uppercase tracking-wider text-gray-500">{t('nav.menu') || 'Menu'}</span>
             <button
               onClick={() => setIsDrawerOpen(false)}
               className="p-2 -mr-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
@@ -197,14 +198,14 @@ const Header = () => {
           </div>
 
           {/* Primary navigation + Catalogue - scrollable */}
-          <nav className="flex-1 min-h-0 overflow-y-auto px-4 py-5">
+          <nav className="flex-1 min-h-0 overflow-y-auto px-4 py-3 sm:py-5">
             <ul className="space-y-0.5">
               {menuLinks.map(({ key, href, handler }) => (
                 <li key={key}>
                   <a
                     href={href}
                     onClick={handler}
-                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-[#3b82f6] hover:underline hover:decoration-[#3b82f6] hover:decoration-2 hover:underline-offset-4 transition-all duration-300 ease-out"
+                    className="flex items-center gap-3 rounded-lg px-4 py-2.5 sm:py-3 text-base sm:text-lg font-medium text-gray-700 hover:bg-gray-50 hover:text-[#3b82f6] hover:underline hover:decoration-[#3b82f6] hover:decoration-2 hover:underline-offset-4 transition-all duration-300 ease-out"
                   >
                     {t(key)}
                   </a>
@@ -214,11 +215,11 @@ const Header = () => {
 
             {/* Catalogue list - thumbnails with title */}
             {catalogues.length > 0 && (
-              <div className="mt-6 pt-4 border-t border-gray-100">
-                <h3 className="px-4 py-2 text-sm font-semibold uppercase tracking-wider text-gray-500">
+              <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-100">
+                <h3 className="px-4 py-2 text-xs sm:text-sm font-semibold uppercase tracking-wider text-gray-500">
                   {t('footer.quickLinks')}
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-1.5 sm:space-y-2">
                   {catalogues.map((item) => {
                     const title = (isArabic && item.titleAr) ? item.titleAr : item.title
                     const description = (isArabic && item.descriptionAr) ? item.descriptionAr : item.description
@@ -228,9 +229,9 @@ const Header = () => {
                         key={item.id}
                         to={`/catalogue/${item.id}`}
                         onClick={() => setIsDrawerOpen(false)}
-                        className="group flex gap-3 rounded-lg px-3 py-2.5 hover:bg-gray-50 transition-colors"
+                        className="group flex gap-2 sm:gap-3 rounded-lg px-3 py-2 sm:py-2.5 hover:bg-gray-50 transition-colors"
                       >
-                        <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                        <div className="h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0 overflow-hidden rounded-lg bg-gray-100">
                           {isVideo ? (
                             <video
                               src={item.coverImage}
@@ -249,11 +250,11 @@ const Header = () => {
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-base font-medium text-gray-900 group-hover:text-[#3b82f6] transition-colors truncate">
+                          <p className="text-sm sm:text-base font-medium text-gray-900 group-hover:text-[#3b82f6] transition-colors truncate">
                             {title}
                           </p>
                           {description && (
-                            <p className="text-sm text-gray-500 line-clamp-1">{description}</p>
+                            <p className="text-xs sm:text-sm text-gray-500 line-clamp-1">{description}</p>
                           )}
                         </div>
                         <svg className="h-5 w-5 flex-shrink-0 text-gray-400 group-hover:text-[#3b82f6] self-center transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -268,10 +269,10 @@ const Header = () => {
           </nav>
 
           {/* Utilities: Search + Language - only on smaller screens (desktop has them in header) */}
-          <div className="md:hidden border-t border-gray-100 bg-gray-50/80 px-4 py-4 space-y-3">
+          <div className="md:hidden border-t border-gray-100 bg-gray-50/80 px-4 py-2 sm:py-4 space-y-2 sm:space-y-3">
             <form onSubmit={handleSearch} className="w-full">
               <div className="relative">
-                <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <input
@@ -279,13 +280,13 @@ const Header = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t('nav.search') || 'Search products...'}
-                  className="w-full pl-10 pr-4 py-3 rounded-lg bg-white text-base text-gray-900 placeholder-gray-400 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 focus:border-[#3b82f6]"
+                  className="w-full pl-8 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-3 rounded-lg bg-white text-sm sm:text-base text-gray-900 placeholder-gray-400 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 focus:border-[#3b82f6]"
                 />
               </div>
             </form>
             <button
               onClick={() => changeLanguage(currentLanguage === 'en' ? 'ar' : 'en')}
-              className="w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-base font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+              className="w-full flex items-center justify-center gap-2 rounded-lg px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base font-medium text-gray-600 hover:bg-gray-100 transition-colors"
               aria-label={currentLanguage === 'en' ? t('common.switchToArabic') : t('common.switchToEnglish')}
             >
               {currentLanguage === 'en' ? t('common.langArabic') : t('common.langEnglish')}
@@ -293,10 +294,10 @@ const Header = () => {
           </div>
 
           {/* Contact CTA - at bottom */}
-          <div className="border-t border-gray-100 px-4 py-4">
+          <div className="border-t border-gray-100 px-4 py-2 sm:py-4">
             <button
               onClick={handleContactClick}
-              className="w-full rounded-lg bg-[#3b82f6] px-4 py-3.5 text-base font-semibold text-white hover:bg-[#2563eb] transition-colors shadow-sm"
+              className="w-full rounded-lg bg-[#3b82f6] px-4 py-2.5 sm:py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-[#2563eb] transition-colors shadow-sm"
             >
               {t('nav.contact')}
             </button>
