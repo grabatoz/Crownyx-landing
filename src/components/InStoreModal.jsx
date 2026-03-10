@@ -20,10 +20,14 @@ const InStoreModal = ({ isOpen, onClose }) => {
 
   const stores = branding?.stores ?? []
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [expandedIndex, setExpandedIndex] = useState(null)
   const selectedStore = stores[selectedIndex] ?? null
 
   useEffect(() => {
-    if (isOpen) setSelectedIndex(0)
+    if (isOpen) {
+      setSelectedIndex(0)
+      setExpandedIndex(null)
+    }
   }, [isOpen])
 
   useEffect(() => {
@@ -85,103 +89,201 @@ const InStoreModal = ({ isOpen, onClose }) => {
             </div>
           ) : (
             <>
-              {/* Left panel - store list */}
-              <div className="w-full sm:w-80 flex-shrink-0 border-b sm:border-b-0 sm:border-e border-gray-200 overflow-y-auto">
-                <div className="p-4 space-y-3">
-                  {stores.map((store, index) => (
-                    <button
+              {/* Mobile: Accordion */}
+              <div className="sm:hidden flex-1 overflow-y-auto p-4 space-y-2">
+                {stores.map((store, index) => {
+                  const isExpanded = expandedIndex === index
+                  return (
+                    <div
                       key={`${store.brandName}-${store.locationName}-${index}`}
-                      type="button"
-                      onClick={() => setSelectedIndex(index)}
-                      className={`w-full text-left rounded-xl p-4 transition-colors ${
-                        selectedIndex === index
-                          ? 'bg-[#3b82f6]/10 ring-2 ring-[#3b82f6]'
-                          : 'bg-gray-50 hover:bg-gray-100'
-                      }`}
+                      className="rounded-xl border border-gray-200 overflow-hidden"
                     >
-                      <div className="flex items-start gap-3">
-                        <img
-                          src={storeLogo}
-                          alt={store.brandName}
-                          className="w-12 h-12 rounded-lg object-contain flex-shrink-0"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-gray-900 truncate">
-                            {store.brandName || store.locationName}
-                          </p>
-                          <p className="text-sm text-gray-600 truncate">
-                            {store.locationName}
-                          </p>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedIndex(isExpanded ? null : index)}
+                        className={`w-full text-left p-4 flex items-center justify-between gap-3 transition-colors ${
+                          isExpanded ? 'bg-[#3b82f6]/10' : 'bg-gray-50 hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <img
+                            src={storeLogo}
+                            alt={store.brandName}
+                            className="w-10 h-10 rounded-lg object-contain flex-shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-gray-900 truncate">
+                              {store.brandName || store.locationName}
+                            </p>
+                            <p className="text-xs text-gray-600 truncate">
+                              {store.locationName}
+                            </p>
+                          </div>
+                        </div>
+                        <svg
+                          className={`w-5 h-5 flex-shrink-0 text-gray-500 transition-transform duration-200 ease-out`}
+                          style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
+                      <div
+                        className={`grid transition-[grid-template-rows] duration-200 ease-out ${
+                          isExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="border-t border-gray-200 bg-white p-4 space-y-4">
+                            {store.address && (
+                              <p className="text-sm text-gray-600">{store.address}</p>
+                            )}
+                            {store.directionsLink && (
+                              <a
+                                href={store.directionsLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-[#3b82f6] hover:underline font-medium text-sm"
+                              >
+                                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                {t('productDetail.getDirections')}
+                              </a>
+                            )}
+                            {store.workingHours && Object.keys(store.workingHours).length > 0 && (
+                              <div>
+                                <h4 className="font-bold text-gray-900 mb-1.5 text-sm">{t('productDetail.workingHours')}</h4>
+                                <ul className="space-y-1 text-sm text-gray-600">
+                                  {Object.entries(store.workingHours).map(([day, hours]) => (
+                                    <li key={day} className="flex justify-between gap-4">
+                                      <span className="capitalize">{t(DAY_LABELS[day] || day)}</span>
+                                      <span>{hours || '—'}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                            {store.phone && (
+                              <div>
+                                <h4 className="font-bold text-gray-900 mb-1.5 text-sm">{t('productDetail.contactUs')}</h4>
+                                <a
+                                  href={`tel:${store.phone.replace(/\s/g, '')}`}
+                                  className="text-[#3b82f6] hover:underline font-medium text-sm"
+                                >
+                                  {t('productDetail.phone')}: {store.phone}
+                                </a>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right panel - selected store details */}
-              <div className="flex-1 overflow-y-auto p-6">
-                {selectedStore && (
-                  <div className="space-y-6">
-                    <div className="flex items-start gap-4">
-                      <img
-                        src={storeLogo}
-                        alt={selectedStore.brandName}
-                        className="w-14 h-14 rounded-lg object-contain flex-shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                      <h3 className="text-lg font-bold text-gray-900 mb-1">
-                        {selectedStore.brandName}
-                        {selectedStore.locationName && `, ${selectedStore.locationName}`}
-                      </h3>
-                      {selectedStore.address && (
-                        <p className="text-gray-600 text-sm">{selectedStore.address}</p>
-                      )}
-                      {selectedStore.directionsLink && (
-                        <a
-                          href={selectedStore.directionsLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 mt-2 text-[#3b82f6] hover:underline font-medium"
-                        >
-                          <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
-                          {t('productDetail.getDirections')}
-                        </a>
-                      )}
-                      </div>
                     </div>
-
-                    {selectedStore.workingHours && Object.keys(selectedStore.workingHours).length > 0 && (
-                      <div>
-                        <h4 className="font-bold text-gray-900 mb-2">{t('productDetail.workingHours')}</h4>
-                        <ul className="space-y-1 text-sm text-gray-600">
-                          {Object.entries(selectedStore.workingHours).map(([day, hours]) => (
-                            <li key={day} className="flex justify-between gap-4">
-                              <span className="capitalize">{t(DAY_LABELS[day] || day)}</span>
-                              <span>{hours || '—'}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {selectedStore.phone && (
-                      <div>
-                        <h4 className="font-bold text-gray-900 mb-2">{t('productDetail.contactUs')}</h4>
-                        <a
-                          href={`tel:${selectedStore.phone.replace(/\s/g, '')}`}
-                          className="text-[#3b82f6] hover:underline font-medium"
-                        >
-                          {t('productDetail.phone')}: {selectedStore.phone}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )}
+                  )
+                })}
               </div>
+
+              {/* Desktop: Two-panel layout */}
+              <>
+                <div className="hidden sm:block w-80 flex-shrink-0 border-e border-gray-200 overflow-y-auto">
+                  <div className="p-4 space-y-3">
+                    {stores.map((store, index) => (
+                      <button
+                        key={`${store.brandName}-${store.locationName}-${index}`}
+                        type="button"
+                        onClick={() => setSelectedIndex(index)}
+                        className={`w-full text-left rounded-xl p-4 transition-colors ${
+                          selectedIndex === index
+                            ? 'bg-[#3b82f6]/10 ring-2 ring-[#3b82f6]'
+                            : 'bg-gray-50 hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={storeLogo}
+                            alt={store.brandName}
+                            className="w-12 h-12 rounded-lg object-contain flex-shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-gray-900 truncate">
+                              {store.brandName || store.locationName}
+                            </p>
+                            <p className="text-sm text-gray-600 truncate">
+                              {store.locationName}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="hidden sm:block flex-1 overflow-y-auto p-6">
+                  {selectedStore && (
+                    <div className="space-y-6">
+                      <div className="flex items-start gap-4">
+                        <img
+                          src={storeLogo}
+                          alt={selectedStore.brandName}
+                          className="w-14 h-14 rounded-lg object-contain flex-shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-bold text-gray-900 mb-1">
+                          {selectedStore.brandName}
+                          {selectedStore.locationName && `, ${selectedStore.locationName}`}
+                        </h3>
+                        {selectedStore.address && (
+                          <p className="text-gray-600 text-sm">{selectedStore.address}</p>
+                        )}
+                        {selectedStore.directionsLink && (
+                          <a
+                            href={selectedStore.directionsLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 mt-2 text-[#3b82f6] hover:underline font-medium"
+                          >
+                            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            {t('productDetail.getDirections')}
+                          </a>
+                        )}
+                        </div>
+                      </div>
+
+                      {selectedStore.workingHours && Object.keys(selectedStore.workingHours).length > 0 && (
+                        <div>
+                          <h4 className="font-bold text-gray-900 mb-2">{t('productDetail.workingHours')}</h4>
+                          <ul className="space-y-1 text-sm text-gray-600">
+                            {Object.entries(selectedStore.workingHours).map(([day, hours]) => (
+                              <li key={day} className="flex justify-between gap-4">
+                                <span className="capitalize">{t(DAY_LABELS[day] || day)}</span>
+                                <span>{hours || '—'}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {selectedStore.phone && (
+                        <div>
+                          <h4 className="font-bold text-gray-900 mb-2">{t('productDetail.contactUs')}</h4>
+                          <a
+                            href={`tel:${selectedStore.phone.replace(/\s/g, '')}`}
+                            className="text-[#3b82f6] hover:underline font-medium"
+                          >
+                            {t('productDetail.phone')}: {selectedStore.phone}
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </>
             </>
           )}
         </div>
