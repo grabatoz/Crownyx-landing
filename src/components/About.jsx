@@ -40,7 +40,7 @@ const About = () => {
                   {t('about.story.paragraph1')}
                 </p>
                 <p className="text-lg text-gray-600 mb-4 leading-relaxed">
-                  {t('about.story.paragraph2')}{' '}
+                  {t('about.story.paragraph2')}
                   <a
                     href="https://crownexcel.ae"
                     target="_blank"
@@ -49,15 +49,13 @@ const About = () => {
                   >
                     {t('about.story.paragraph2Link')}
                   </a>
+                  .
                 </p>
                 <p className="text-lg text-gray-600 mb-4 leading-relaxed">
                   {t('about.story.paragraph3')}
                 </p>
-                <p className="text-lg text-gray-600 mb-4 leading-relaxed">
-                  {t('about.story.paragraph4')}
-                </p>
                 <p className="text-lg text-gray-600 leading-relaxed">
-                  {t('about.story.paragraph5')}
+                  {t('about.story.paragraph4')}
                 </p>
               </div>
               <div className="relative">

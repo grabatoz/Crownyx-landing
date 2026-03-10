@@ -1,10 +1,16 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Footer from './Footer'
 import AbstractBackground from './AbstractBackground'
 import AnimatedCard from './AnimatedCard'
-import { getCatalogueItemById, getCatalogueProducts } from '../services/catalogueService'
+import {
+  getCatalogueItemById,
+  getCatalogueProducts,
+  getSubCataloguesByParentId,
+  getSubCatalogueById,
+} from '../services/catalogueService'
+import { getProducts } from '../services/productService'
 
 const CataloguePage = () => {
   const { t, i18n } = useTranslation()
@@ -14,6 +20,7 @@ const CataloguePage = () => {
   const [viewMode, setViewMode] = useState('grid')
   const [products, setProducts] = useState([])
   const [catalogueInfo, setCatalogueInfo] = useState(null)
+  const [subCatalogues, setSubCatalogues] = useState([])
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [meta, setMeta] = useState(null)
@@ -23,30 +30,50 @@ const CataloguePage = () => {
     let cancelled = false
     setLoading(true)
 
-    // Fetch catalogue info and products via GET /api/v1/catalogue/:id/products
-    Promise.all([
-      getCatalogueItemById(catalogueId).catch(() => null),
-      getCatalogueProducts(catalogueId, { page: 1, limit: 20 }).catch(() => ({ data: [], meta: null })),
-    ]).then(([catalogue, productsResult]) => {
+    const fetchData = async () => {
+      const catalogue = await getCatalogueItemById(catalogueId).catch(() => null)
+      const subCatalogue = !catalogue ? await getSubCatalogueById(catalogueId).catch(() => null) : null
+      const catalogueInfoRes = catalogue || subCatalogue
+
       if (cancelled) return
-      if (catalogue) {
-        setCatalogueInfo(catalogue)
+
+      if (catalogueInfoRes) setCatalogueInfo(catalogueInfoRes)
+
+      const isSubCatalogue = !!(catalogueInfoRes?.parentId || catalogueInfoRes?.catalogueId)
+
+      const productsResult = isSubCatalogue
+        ? await getProducts({ subCatalogueId: catalogueId, page: 1, limit: 20 }).catch(() => ({ data: [], meta: null }))
+        : await getCatalogueProducts(catalogueId, { page: 1, limit: 20 }).catch(() => ({ data: [], meta: null }))
+
+      if (cancelled) return
+
+      // Sub-catalogues: only for parent catalogues (hidden on sub-catalogue pages)
+      let subs = []
+      if (!isSubCatalogue) {
+        const subsOptionC = await getSubCataloguesByParentId(catalogueId).catch(() => [])
+        subs = (catalogueInfoRes?.children?.length > 0) ? catalogueInfoRes.children : subsOptionC
       }
-      setProducts(productsResult.data)
-      setMeta(productsResult.meta)
+      setSubCatalogues(subs)
+
+      setProducts(productsResult.data || [])
+      setMeta(productsResult.meta || { total: 0, totalPages: 0, page: 1 })
       setPage(1)
       setLoading(false)
-    })
-
+    }
+    fetchData()
     return () => { cancelled = true }
   }, [catalogueId])
+
+  const isSubCatalogue = !!(catalogueInfo?.parentId || catalogueInfo?.catalogueId)
 
   const loadMore = async () => {
     if (!meta || page >= meta.totalPages) return
     const nextPage = page + 1
     try {
-      const result = await getCatalogueProducts(catalogueId, { page: nextPage, limit: 20 })
-      setProducts((prev) => [...prev, ...result.data])
+      const result = isSubCatalogue
+        ? await getProducts({ subCatalogueId: catalogueId, page: nextPage, limit: 20 })
+        : await getCatalogueProducts(catalogueId, { page: nextPage, limit: 20 })
+      setProducts((prev) => [...prev, ...(result.data || [])])
       setMeta(result.meta)
       setPage(nextPage)
     } catch {
@@ -152,6 +179,57 @@ const CataloguePage = () => {
               </div>
             </div>
           </div>
+
+          {/* Sub-catalogues - horizontal scrollable row (hidden on sub-catalogue pages) */}
+          {subCatalogues.length > 0 && !isSubCatalogue && (
+            <section className="mb-10 -mx-4 sm:mx-0">
+              <div className="overflow-x-scroll overflow-y-hidden scrollbar-hide px-4 sm:px-0 overscroll-x-contain">
+                <div className="flex gap-4 sm:gap-5 pb-2 min-w-max">
+                  {subCatalogues.map((item) => {
+                    const title = (isArabic && item.titleAr) ? item.titleAr : item.title
+                    const isVideo = item.mediaType === 'video'
+                    return (
+                      <Link
+                        key={item.id}
+                        to={`/catalogue/${item.id}`}
+                        className="flex flex-col items-center gap-2.5 flex-shrink-0 w-24 sm:w-28 group"
+                      >
+                        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-gray-100 ring-2 ring-transparent group-hover:ring-[#3b82f6] transition-all shadow-md">
+                          {isVideo ? (
+                            <video
+                              src={item.coverImage}
+                              muted
+                              playsInline
+                              loop
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <img
+                              src={item.coverImage}
+                              alt={title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          )}
+                        </div>
+                        <span className="text-sm sm:text-base font-medium text-gray-700 group-hover:text-[#3b82f6] text-center line-clamp-2 max-w-[6rem] sm:max-w-[7rem]">
+                          {title}
+                        </span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Products Section Header */}
+          {products.length > 0 && (
+            <div className="mb-4 pt-2 border-t border-gray-200">
+              <h2 className="text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                {t('catalogue.allProducts')}
+              </h2>
+            </div>
+          )}
 
           {/* No Products */}
           {products.length === 0 && (

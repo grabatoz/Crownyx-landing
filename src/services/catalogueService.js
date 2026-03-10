@@ -1,12 +1,10 @@
 /**
  * Catalogue API Service
- * Fetches active catalogue items from the public backend endpoint.
  *
- * GET /catalogue/public         — all active items (ordered by displayOrder ASC)
- * GET /catalogue/public/:id     — single catalogue item
- *
- * Response (list): plain array
- * [{ id, title, titleAr, description, descriptionAr, coverImage, mediaType, ctaLink }]
+ * GET /catalogue/public              — top-level catalogues
+ * GET /catalogue/public?parentId=xxx  — sub-catalogues for that catalogue (Option C)
+ * GET /catalogue/public/:id          — single catalogue with children[] (Option B)
+ * GET /catalogue/:id/products        — products from catalogue + all sub-catalogues (single call)
  */
 
 const getApiBaseUrl = () => {
@@ -28,6 +26,7 @@ export async function getCatalogueItems(options = {}) {
   const query = new URLSearchParams()
   if (options.limit != null) query.set('limit', String(options.limit))
   if (options.offset != null) query.set('offset', String(options.offset))
+  if (options.parentId != null && options.parentId !== '') query.set('parentId', String(options.parentId))
   const queryStr = query.toString()
 
   const path = `/catalogue/public${queryStr ? '?' + queryStr : ''}`
@@ -60,9 +59,46 @@ export async function getCatalogueItems(options = {}) {
 }
 
 /**
- * Fetches a single catalogue item by ID.
+ * Fetches sub-catalogues for a parent (Option C).
+ * GET /catalogue/public?parentId=xxx
+ * @param {string} parentId
+ * @returns {Promise<Array>}
+ */
+export async function getSubCataloguesByParentId(parentId) {
+  const result = await getCatalogueItems({ parentId })
+  return Array.isArray(result) ? result : (result?.data ?? [])
+}
+
+/**
+ * Fetches a single sub-catalogue by ID.
+ * GET /sub-catalogue/public/:id
  * @param {string} id
- * @returns {Promise<Object>}
+ * @returns {Promise<Object|null>}
+ */
+export async function getSubCatalogueById(id) {
+  const baseUrl = getApiBaseUrl()
+  const url = baseUrl
+    ? `${baseUrl.replace(/\/$/, '')}/sub-catalogue/public/${id}`
+    : `/api/v1/sub-catalogue/public/${id}`
+
+  const response = await fetch(url, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  })
+
+  if (response.status === 404) return null
+  if (!response.ok) {
+    throw new Error(`Sub-catalogue API error: ${response.status} ${response.statusText}`)
+  }
+
+  const data = await response.json()
+  return normalizeCatalogueItem(data)
+}
+
+/**
+ * Fetches a single catalogue item by ID (includes children[] per Option B).
+ * @param {string} id
+ * @returns {Promise<Object|null>}
  */
 export async function getCatalogueItemById(id) {
   const baseUrl = getApiBaseUrl()
@@ -75,6 +111,7 @@ export async function getCatalogueItemById(id) {
     headers: { Accept: 'application/json' },
   })
 
+  if (response.status === 404) return null
   if (!response.ok) {
     throw new Error(`Catalogue API error: ${response.status} ${response.statusText}`)
   }
@@ -84,7 +121,7 @@ export async function getCatalogueItemById(id) {
 }
 
 /**
- * Fetches products for a specific catalogue.
+ * Fetches products for a catalogue (includes products from all sub-catalogues).
  * GET /catalogue/:id/products
  *
  * @param {string} catalogueId
@@ -139,7 +176,7 @@ function inferMediaType(apiMediaType, url) {
 function normalizeCatalogueItem(raw) {
   if (!raw?.id) return null
 
-  return {
+  const item = {
     id: String(raw.id),
     title: String(raw.title ?? ''),
     titleAr: raw.titleAr ? String(raw.titleAr) : '',
@@ -148,5 +185,11 @@ function normalizeCatalogueItem(raw) {
     coverImage: raw.coverImage ? String(raw.coverImage).trim() : '',
     mediaType: inferMediaType(raw.mediaType, raw.coverImage),
     ctaLink: String(raw.ctaLink ?? ''),
+    // API uses catalogueId on children for parent ref; parentId for list filter
+    parentId: raw.parentId ? String(raw.parentId) : (raw.catalogueId ? String(raw.catalogueId) : null),
   }
+  if (Array.isArray(raw.children) && raw.children.length > 0) {
+    item.children = raw.children.map(normalizeCatalogueItem).filter(Boolean)
+  }
+  return item
 }

@@ -23,8 +23,9 @@ function buildUrl(path) {
  * Fetches paginated products with optional filters.
  *
  * @param {Object} params
- * @param {string} [params.catalogueId]  — filter by catalogue UUID
- * @param {string} [params.status]       — DRAFT or PUBLISHED
+ * @param {string} [params.catalogueId]    — filter by catalogue UUID
+ * @param {string} [params.subCatalogueId] — filter by sub-catalogue UUID (for sub-catalogue pages)
+ * @param {string} [params.status]         — DRAFT or PUBLISHED
  * @param {string} [params.search]       — search name, description, SKU
  * @param {boolean} [params.isFeatured]  — true = featured only
  * @param {number} [params.page=1]
@@ -34,6 +35,7 @@ function buildUrl(path) {
 export async function getProducts(params = {}) {
   const query = new URLSearchParams()
   if (params.catalogueId) query.set('catalogueId', params.catalogueId)
+  if (params.subCatalogueId) query.set('subCatalogueId', params.subCatalogueId)
   if (params.status) query.set('status', params.status)
   if (params.search) query.set('search', params.search)
   if (params.isFeatured) query.set('isFeatured', 'true')

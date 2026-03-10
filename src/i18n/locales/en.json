@@ -133,6 +133,7 @@
     "hdmiCables": "HDMI Cables",
     "gamingMouse": "Gaming Mouse",
     "products": "products",
+    "subCatalogues": "Sub Catalogues",
     "noCatalogues": "No catalogues found.",
     "viewDetails": "View Details"
   },
@@ -155,7 +156,12 @@
     "ourOffices": "Our Offices",
     "headOffice": "Head Office",
     "experienceCentre": "Experience Centre",
-    "branch2": "Branch 2"
+    "branch2": "Branch 2",
+    "errorMessage": "Something went wrong. Please try again later.",
+    "noOffices": "No office locations available.",
+    "office": "Office",
+    "viewMore": "View more",
+    "viewLess": "View less"
   },
   "footer": {
     "quickLinks": "Quick Links",
@@ -163,7 +169,7 @@
     "contact": "Contact",
     "downloadBrochure": "Download Brochure",
     "allRightsReserved": "All rights reserved.",
-    "companyDescription": "Leading manufacturer of premium products in Dubai. We are committed to delivering excellence and innovation in every product we create.",
+    "companyDescription": "Our belief is simple. You deserve products that make life better. At Crownyx, We craft our products with care, precision quality and your everyday comfort in mind",
     "defaultAddress": "Dubai, UAE"
   },
   "notFound": {
@@ -179,12 +185,11 @@
     "teamCollaboration": "Team collaboration",
     "story": {
       "title": "Our Story",
-      "paragraph1": "Crown Excel is a trusted technology partner with over 15 years of experience in providing premium tech solutions in the UAE. We serve both businesses and individual customers with a wide range of reliable products and professional IT services — from laptops and desktops to advanced networking, security systems, and complete IT support solutions.",
-      "paragraph2": "Our mission has always been to deliver quality technology with performance, innovation, and value at the core of everything we do.",
+      "paragraph1": "Crownyx was created with a clear vision — to deliver high-quality mobile and PC accessories that enhance everyday digital experiences. Built around thoughtful design, reliability, and modern functionality, Crownyx focuses on products that combine style, durability, and practical performance. From fast and reliable charging solutions to durable cables, ergonomic peripherals, and essential tech accessories, every Crownyx product is designed to seamlessly support your work, entertainment, and daily connectivity needs.",
+      "paragraph2": "Behind Crownyx stands Crown Excel, the parent company and foundation of our expertise. With over 15 years of experience in the UAE's technology industry, Crown Excel has built a strong reputation as a trusted technology partner for both businesses and individual customers. The company provides a wide range of premium technology solutions, including laptops, desktops, advanced networking infrastructure, security systems, and comprehensive IT support services. Learn more at ",
       "paragraph2Link": "crownexcel.ae",
-      "paragraph3": "Building on this strong foundation, we are proud to introduce Crownyx — our own brand dedicated to mobile and PC accessories.",
-      "paragraph4": "Crownyx was created with a simple belief: you deserve products that truly make life better. Designed with care, precision, and your everyday comfort in mind, Crownyx accessories combine quality, style, and practicality. Whether you need reliable charging solutions, durable cables, ergonomic peripherals, or essential tech add-ons, our goal is to enhance your digital experience every day.",
-      "paragraph5": "At Crownyx, we focus on thoughtful design, dependable performance, and products that fit seamlessly into your routine. With Crownyx, innovation meets simplicity — delivering accessories you can trust for work, play, and everything in between."
+      "paragraph3": "This extensive industry experience and commitment to quality form the backbone of Crownyx. By combining Crown Excel's proven technological expertise with a fresh approach to modern accessories, Crownyx brings innovation, reliability, and value into products designed for today's connected lifestyle.",
+      "paragraph4": "Together, Crown Excel and Crownyx represent a commitment to quality technology, dependable performance, and customer-focused innovation — delivering products and solutions you can trust every day."
     },
     "stats": {
       "years": "Years of Excellence"

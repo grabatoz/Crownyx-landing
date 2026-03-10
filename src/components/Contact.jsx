@@ -2,10 +2,81 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import Footer from './Footer'
 import AbstractBackground from './AbstractBackground'
+import { useBranding } from '../contexts/BrandingContext'
+import { submitContactForm } from '../services/contactService'
+
+const DAY_LABELS = {
+  monday: 'common.days.monday',
+  tuesday: 'common.days.tuesday',
+  wednesday: 'common.days.wednesday',
+  thursday: 'common.days.thursday',
+  friday: 'common.days.friday',
+  saturday: 'common.days.saturday',
+  sunday: 'common.days.sunday',
+}
+
+function getStoreHoursEntries(workingHours) {
+  if (!workingHours || typeof workingHours !== 'object') return []
+  return Object.entries(workingHours)
+    .filter(([, v]) => v && v !== '—')
+    .map(([day, hours]) => ({ day, hours }))
+}
+
+function StoreHoursDisplay({ workingHours, t }) {
+  const [expanded, setExpanded] = useState(false)
+  const entries = getStoreHoursEntries(workingHours)
+  if (entries.length === 0) return null
+
+  return (
+    <div className="flex items-start">
+      <svg className="h-5 w-5 mr-3 mt-0.5 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <div className="flex-1 min-w-0">
+        {!expanded ? (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="text-sm text-[#3b82f6] hover:text-[#a855f7] font-medium transition-colors flex items-center gap-1"
+          >
+            {t('contact.viewMore')}
+            <svg className="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        ) : (
+          <div className="animate-fadeInDown overflow-hidden">
+            <table className="text-sm text-gray-600 w-full border-collapse">
+              <tbody>
+                {entries.map(({ day, hours }) => (
+                  <tr key={day} className="border-b border-gray-100 last:border-0">
+                    <td className="py-1 pr-4 font-medium text-gray-700 align-top">{t(DAY_LABELS[day] || day)}</td>
+                    <td className="py-1 align-top">{hours}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              className="mt-2 text-xs text-[#3b82f6] hover:text-[#a855f7] font-medium transition-colors flex items-center gap-1"
+            >
+              {t('contact.viewLess')}
+              <svg className="w-3 h-3 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 const Contact = () => {
   const { t } = useTranslation()
-  
+  const branding = useBranding()
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
@@ -20,63 +91,17 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState(null)
 
-  const offices = [
-    {
-      id: 'head-office',
-      name: t('contact.headOffice'),
-      address: 'Al Jahra Building, 2nd floor, 18th St – Al Raffa – Dubai',
-      phone: '+971 4-354 0566',
-      email: 'contact@crownexcel.com',
-      hours: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
-    },
-    {
-      id: 'experience-centre',
-      name: t('contact.experienceCentre'),
-      address: 'Shop No. 2 - Building 716 Khalid Bin Al Waleed Rd - opposite Main Entrance of Admiral Plaza Hotel - Bur Dubai',
-      phone: '+971 4-354 0566',
-      email: 'contact@crownexcel.com',
-      hours: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
-    },
-    {
-      id: 'branch-2',
-      name: t('contact.branch2'),
-      address: 'Admiral Plaza Hotel Building - 37C Street - Shop 5 - Khalid Bin Al Waleed Rd - Bur Dubai',
-      phone: '+971 4-354 0566',
-      email: 'contact@crownexcel.com',
-      hours: 'Sunday - Thursday: 9:00 AM - 6:00 PM',
-    },
-  ]
+  // Get In Touch - from Logo & Identity (branding)
+  const contactPhone = branding?.contactPhone || '+971 4-354 0566'
+  const contactEmail = branding?.contactEmail || 'contact@crownexcel.com'
+  const contactAddress = branding?.contactAddress || 'Dubai, UAE'
+
+  // Our Offices - from store section (branding.stores)
+  const stores = branding?.stores ?? []
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }))
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setSubmitStatus(null)
-
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setSubmitStatus('success')
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
-      })
-      
-      // Reset success message after 5 seconds
-      setTimeout(() => {
-        setSubmitStatus(null)
-      }, 5000)
-    }, 1000)
+    setFormData(prev => ({ ...prev, [name]: value }))
   }
 
   return (
@@ -109,8 +134,32 @@ const Contact = () => {
                   </p>
                 </div>
               )}
+              {submitStatus === 'error' && (
+                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-red-800 text-sm font-medium">
+                    {t('contact.errorMessage')}
+                  </p>
+                </div>
+              )}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  setIsSubmitting(true)
+                  setSubmitStatus(null)
+                  try {
+                    await submitContactForm(formData)
+                    setSubmitStatus('success')
+                    setFormData({ name: '', email: '', phone: '', subject: '', message: '' })
+                    setTimeout(() => setSubmitStatus(null), 5000)
+                  } catch {
+                    setSubmitStatus('error')
+                  } finally {
+                    setIsSubmitting(false)
+                  }
+                }}
+                className="space-y-6"
+              >
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
                     {t('contact.fullName')} *
@@ -213,8 +262,8 @@ const Contact = () => {
                     </svg>
                     <div>
                       <p className="font-semibold mb-1">{t('contact.phone')}</p>
-                      <a href="tel:+97143540566" className="text-white/90 hover:text-white transition-colors">
-                        +971 4-354 0566
+                      <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="text-white/90 hover:text-white transition-colors">
+                        {contactPhone}
                       </a>
                     </div>
                   </div>
@@ -225,8 +274,8 @@ const Contact = () => {
                     </svg>
                     <div>
                       <p className="font-semibold mb-1">{t('contact.email')}</p>
-                      <a href="mailto:contact@crownexcel.com" className="text-white/90 hover:text-white transition-colors">
-                        contact@crownexcel.com
+                      <a href={`mailto:${contactEmail}`} className="text-white/90 hover:text-white transition-colors">
+                        {contactEmail}
                       </a>
                     </div>
                   </div>
@@ -238,52 +287,57 @@ const Contact = () => {
                     </svg>
                     <div>
                       <p className="font-semibold mb-1">{t('contact.location')}</p>
-                      <p className="text-white/90">Dubai, UAE</p>
+                      <p className="text-white/90">{contactAddress}</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Office Locations */}
+              {/* Office Locations - from store section */}
               <div className="space-y-4">
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('contact.ourOffices')}</h2>
                 
-                {offices.map((office) => (
-                  <div
-                    key={office.id}
-                    className="bg-white rounded-xl shadow-md ring-1 ring-gray-900/5 p-6 hover:shadow-lg transition-shadow"
-                  >
-                    <h3 className="text-lg font-bold text-gray-900 mb-3">
-                      {office.name}
-                    </h3>
-                    
-                    <div className="space-y-3">
-                      <div className="flex items-start">
-                        <svg className="h-5 w-5 mr-3 mt-0.5 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <p className="text-sm text-gray-600">{office.address}</p>
-                      </div>
+                {stores.length === 0 ? (
+                  <p className="text-gray-500 text-sm">{t('contact.noOffices')}</p>
+                ) : (
+                  stores.map((store, index) => (
+                    <div
+                      key={`${store.brandName}-${store.locationName}-${index}`}
+                      className="bg-white rounded-xl shadow-md ring-1 ring-gray-900/5 p-6 hover:shadow-lg transition-shadow"
+                    >
+                      <h3 className="text-lg font-bold text-gray-900 mb-3">
+                        {store.locationName || store.brandName || t('contact.office')}
+                      </h3>
+                      
+                      <div className="space-y-3">
+                        {store.address && (
+                          <div className="flex items-start">
+                            <svg className="h-5 w-5 mr-3 mt-0.5 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <p className="text-sm text-gray-600">{store.address}</p>
+                          </div>
+                        )}
 
-                      <div className="flex items-center">
-                        <svg className="h-5 w-5 mr-3 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                        <a href={`tel:${office.phone.replace(/\s/g, '')}`} className="text-sm text-[#3b82f6] hover:text-[#a855f7] transition-colors">
-                          {office.phone}
-                        </a>
-                      </div>
+                        {store.phone && (
+                          <div className="flex items-center">
+                            <svg className="h-5 w-5 mr-3 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            <a href={`tel:${store.phone.replace(/\s/g, '')}`} className="text-sm text-[#3b82f6] hover:text-[#a855f7] transition-colors">
+                              {store.phone}
+                            </a>
+                          </div>
+                        )}
 
-                      <div className="flex items-center">
-                        <svg className="h-5 w-5 mr-3 flex-shrink-0 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <p className="text-sm text-gray-600">{office.hours}</p>
+                        {getStoreHoursEntries(store.workingHours).length > 0 && (
+                          <StoreHoursDisplay workingHours={store.workingHours} t={t} />
+                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
