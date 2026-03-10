@@ -23,6 +23,9 @@
     "downloadBrochure": "تحميل الكتيب",
     "viewAllProducts": "عرض جميع المنتجات",
     "save": "وفر",
+    "priceOnRequest": "السعر عند الطلب",
+    "contactForPrice": "اتصل للسعر",
+    "comingSoon": "قريباً",
     "off": "خصم",
     "reviews": "تقييم",
     "outOf": "من أصل",
@@ -92,6 +95,7 @@
     "subtitle": "تقييمات حقيقية من عملاء حقيقيين"
   },
   "productDetail": {
+    "comingSoonHint": "قم بزيارة متجرنا لمعرفة المزيد عن التوفر.",
     "productDescription": "وصف المنتج",
     "keySpecifications": "المواصفات الرئيسية",
     "detailedSpecifications": "المواصفات التفصيلية",

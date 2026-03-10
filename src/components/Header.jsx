@@ -82,12 +82,15 @@ const Header = () => {
   return (
     <header className={headerClassName} style={headerStyle} dir="ltr">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-32 items-center justify-between gap-4">
-          {/* Left: Hamburger - opens drawer, aligned to start */}
+        <div className="flex h-20 sm:h-32 items-center justify-between gap-4">
+          {/* Left: Logo (mobile) | Hamburger (desktop) - equal flex space */}
           <div className="flex flex-1 min-w-0 items-center justify-start">
+            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="block md:hidden">
+              <img src={logoUrl} alt={t('common.logoAlt')} className="h-12 w-auto object-contain" />
+            </a>
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className={`inline-flex items-center justify-center rounded-md p-2.5 ${navColorClass} hover:bg-white/15 focus:outline-none transition-colors`}
+              className={`hidden md:inline-flex items-center justify-center rounded-md p-2.5 ${navColorClass} hover:bg-white/15 focus:outline-none transition-colors`}
               aria-label={t('common.openMenu')}
             >
               <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,19 +99,25 @@ const Header = () => {
             </button>
           </div>
 
-          {/* Center: Logo - absolute so it stays centered */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex-shrink-0">
-            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
-              <img
-                src={logoUrl}
-                alt={t('common.logoAlt')}
-                className="h-32 w-auto object-contain"
-              />
+          {/* Center: Logo (desktop only) - centered */}
+          <div className="hidden md:flex flex-1 min-w-0 items-center justify-center">
+            <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="block">
+              <img src={logoUrl} alt={t('common.logoAlt')} className="h-32 w-auto object-contain" />
             </a>
           </div>
 
-          {/* Right: Language switch + expandable search (desktop only) */}
-          <div className="hidden md:flex flex-1 min-w-0 items-center gap-3 sm:gap-4 justify-end">
+          {/* Right: Hamburger (mobile) | Language + search (desktop) - equal flex space */}
+          <div className="flex flex-1 min-w-0 items-center justify-end gap-1 sm:gap-2">
+            <button
+              onClick={() => setIsDrawerOpen(true)}
+              className={`md:hidden inline-flex items-center justify-center rounded-md p-2.5 ${navColorClass} hover:bg-white/15 focus:outline-none transition-colors`}
+              aria-label={t('common.openMenu')}
+            >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          <div className="hidden md:flex items-center gap-3 sm:gap-4 justify-end">
             {/* Language Switcher: show other language in its script */}
             <button
               onClick={() => changeLanguage(currentLanguage === 'en' ? 'ar' : 'en')}
@@ -165,6 +174,7 @@ const Header = () => {
                 </button>
               </form>
             </div>
+          </div>
           </div>
         </div>
       </nav>

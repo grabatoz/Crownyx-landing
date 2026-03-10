@@ -23,6 +23,9 @@
     "downloadBrochure": "Download Brochure",
     "viewAllProducts": "View All Products",
     "save": "Save",
+    "priceOnRequest": "Price on request",
+    "contactForPrice": "Contact for price",
+    "comingSoon": "Coming soon",
     "off": "OFF",
     "reviews": "reviews",
     "outOf": "out of",
@@ -87,6 +90,7 @@
     "learnMore": "Learn More"
   },
   "productDetail": {
+    "comingSoonHint": "Visit our store to learn more about availability.",
     "productDescription": "Product Description",
     "keySpecifications": "Key Specifications",
     "detailedSpecifications": "Detail Specification",

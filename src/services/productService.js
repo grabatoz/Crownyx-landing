@@ -107,7 +107,11 @@ export function normalizeProduct(raw) {
     name: String(raw.name ?? ''),
     slug: raw.slug ? String(raw.slug) : '',
     sku: raw.sku ? String(raw.sku) : '',
-    price: Number.parseFloat(raw.price) || 0,
+    price: (() => {
+      if (raw.price == null || raw.price === '') return null
+      const p = Number.parseFloat(raw.price)
+      return Number.isNaN(p) ? null : p
+    })(),
     discount: Number.parseFloat(raw.discount) || 0,
     brand: raw.brand ? String(raw.brand) : '',
     tagline: raw.tagline ? String(raw.tagline) : '',

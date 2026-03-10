@@ -39,11 +39,16 @@ const ProductGrid = () => {
     }).format(price)
   }
 
-  const handleProductClick = (product) => {
+  const getProductUrl = (product) => {
+    if (product.hasDetailPage) return `/product/${product.id}`
+    if (product.ctaLink) return product.ctaLink
+    return 'https://www.crownexcel.ae/'
+  }
+
+  const handleProductClick = (e, product) => {
     if (product.hasDetailPage) {
+      e.preventDefault()
       navigate(`/product/${product.id}`)
-    } else {
-      window.location.href = 'https://www.crownexcel.ae/'
     }
   }
 
@@ -74,11 +79,19 @@ const ProductGrid = () => {
         {!loading && products.length > 0 && (
           <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
             {products.map((product, index) => {
-              const originalPrice = product.price || 0
+              const isComingSoon = product.status === 'COMING_SOON'
+              const hasPrice = product.price != null
+              const originalPrice = hasPrice ? product.price : 0
               const discount = product.discount || 0
               const discountedPrice = discount > 0 
                 ? originalPrice * (1 - discount / 100) 
                 : originalPrice
+
+              const wrapperProps = {
+                href: getProductUrl(product),
+                onClick: (e) => handleProductClick(e, product),
+                className: 'block no-underline text-inherit',
+              }
 
               return (
                 <AnimatedCard
@@ -86,9 +99,8 @@ const ProductGrid = () => {
                   index={index}
                   className="group relative overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-900/5 hover:shadow-lg transition-all duration-300 cursor-pointer"
                 >
-                  <div onClick={() => handleProductClick(product)}>
-                  {/* Discount Badge */}
-                  {discount > 0 && (
+                  <a {...wrapperProps}>
+                  {!isComingSoon && discount > 0 && (
                     <div className="absolute top-4 right-4 z-10">
                       <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
                         -{discount}%
@@ -116,38 +128,44 @@ const ProductGrid = () => {
                       {product.description}
                     </p>
                     
-                    {/* Price Section */}
                     <div className="mb-4">
-                      {discount > 0 && (
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs text-gray-500 line-through">
-                            {formatPrice(originalPrice)}
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-bold text-gray-900">
-                          {formatPrice(discountedPrice)}
+                      {isComingSoon ? (
+                        <span className="text-lg sm:text-xl font-semibold text-red-600">
+                          {t('common.comingSoon')}
                         </span>
-                        {discount > 0 && (
-                          <span className="text-xs text-blue-600 font-semibold">
-                            Save {formatPrice(originalPrice - discountedPrice)}
-                          </span>
-                        )}
-                      </div>
+                      ) : hasPrice ? (
+                          <>
+                            {discount > 0 && (
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs text-gray-500 line-through">
+                                  {formatPrice(originalPrice)}
+                                </span>
+                              </div>
+                            )}
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-2xl font-bold text-gray-900">
+                                {formatPrice(discountedPrice)}
+                              </span>
+                              {discount > 0 && (
+                                <span className="text-xs text-blue-600 font-semibold">
+                                  Save {formatPrice(originalPrice - discountedPrice)}
+                                </span>
+                              )}
+                            </div>
+                          </>
+                      ) : (
+                        <span className="text-sm font-medium text-gray-600">
+                          {t('common.contactForPrice')}
+                        </span>
+                      )
+                    }
                     </div>
 
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleProductClick(product)
-                      }}
-                      className="text-sm font-semibold text-[#3b82f6] hover:text-[#a855f7] transition-colors"
-                    >
+                    <span className="text-sm font-semibold text-[#3b82f6] hover:text-[#a855f7] transition-colors">
                       {t('productGrid.learnMore')} →
-                    </button>
+                    </span>
                   </div>
-                  </div>
+                  </a>
                 </AnimatedCard>
               )
             })}

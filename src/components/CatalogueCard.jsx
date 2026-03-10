@@ -76,14 +76,9 @@ const CatalogueCard = ({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent group-hover:from-black/80 transition-colors duration-300" />
 
       <div className={`relative z-10 flex flex-col justify-end h-full p-4 sm:p-5 ${isArabic ? 'text-right' : 'text-left'}`}>
-        <h3 className="text-base sm:text-lg font-bold text-white mb-1 leading-tight">
+        <h3 className="text-base sm:text-lg font-bold text-white mb-2 leading-tight">
           {getTitle(item)}
         </h3>
-        {getDescription(item) && (
-          <p className="text-xs sm:text-sm text-white/80 line-clamp-2 mb-2">
-            {getDescription(item)}
-          </p>
-        )}
 
         <div className={`flex items-center text-white/90 font-semibold text-xs group-hover:text-white transition-colors ${isArabic ? 'flex-row-reverse' : ''}`}>
           <span>{t('productCatalogue.exploreCollection')}</span>

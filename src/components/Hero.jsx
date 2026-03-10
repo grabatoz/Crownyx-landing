@@ -155,85 +155,57 @@ const Hero = () => {
           slides.length > 1 ? 'sm:flex-row-reverse sm:justify-between' : 'sm:flex-row sm:justify-start'
         }`}
       >
-        {/* Carousel controls - on mobile: below content (flex-col-reverse); on desktop: bottom-right */}
-        {slides.length > 1 && (() => {
-          const total = slides.length
-          const showPagination = total > 4
-          const getVisibleIndices = () => {
-            if (!showPagination) return slides.map((_, i) => i)
-            const indices = new Set([currentSlideIndex - 1, currentSlideIndex, currentSlideIndex + 1])
-            if (currentSlideIndex <= 1) indices.add(0)
-            return [...indices].filter((i) => i >= 0 && i < total).sort((a, b) => a - b)
-          }
-          const visible = getVisibleIndices()
-          const withEllipsis = []
-          visible.forEach((idx, i) => {
-            if (i > 0 && idx - visible[i - 1] > 1) withEllipsis.push('ellipsis')
-            withEllipsis.push(idx)
-          })
-          return (
-            <div
-              className={`flex-shrink-0 flex items-center justify-center sm:justify-end gap-3 max-w-full sm:max-w-[300px] ${isArabic ? 'flex-row-reverse' : ''}`}
-              style={{ direction: isArabic ? 'rtl' : 'ltr' }}
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
+        {/* Carousel controls - hidden on mobile (arrows + dots removed); shown on desktop only */}
+        {slides.length > 1 && (
+          <div
+            className={`hidden sm:flex flex-shrink-0 items-center justify-end gap-3 max-w-full sm:max-w-[300px] ${isArabic ? 'flex-row-reverse' : ''}`}
+            style={{ direction: isArabic ? 'rtl' : 'ltr' }}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <button
+              onClick={goToPrevious}
+              className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label={t('common.previousSlide')}
             >
-              <button
-                onClick={goToPrevious}
-                className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label={t('common.previousSlide')}
-              >
-                <svg className={`w-5 h-5 text-[#B87333] group-hover:-translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <div className="flex items-center gap-2 min-w-0 flex-1 justify-center px-1 max-w-[200px] sm:max-w-none">
-                {showPagination
-                  ? withEllipsis.map((item, i) =>
-                      item === 'ellipsis' ? (
-                        <span key={`e-${i}`} className="text-white/70 text-sm">•••</span>
-                      ) : (
-                        <button
-                          key={slides[item]?.id ?? item}
-                          onClick={() => goToSlide(item)}
-                          className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
-                            item === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
-                          }`}
-                          aria-label={t('common.goToSlide', { num: item + 1 })}
-                        >
-                          {item === currentSlideIndex && (
-                            <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
-                          )}
-                        </button>
-                      )
-                    )
-                  : slides.map((_, index) => (
-                      <button
-                        key={slides[index]?.id ?? index}
-                        onClick={() => goToSlide(index)}
-                        className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
-                          index === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
-                        }`}
-                        aria-label={t('common.goToSlide', { num: index + 1 })}
-                      >
-                        {index === currentSlideIndex && (
-                          <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
-                        )}
-                      </button>
-                    ))}
-              </div>
-              <button
-                onClick={goToNext}
-                className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
-                aria-label={t('common.nextSlide')}
-              >
-                <svg className={`w-5 h-5 text-[#B87333] group-hover:translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              <svg className={`w-5 h-5 text-[#B87333] group-hover:-translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <div className="flex items-center gap-2 min-w-0 flex-1 justify-center px-1 max-w-[200px] sm:max-w-none">
+              {(slides.length > 4
+                ? (() => {
+                    const indices = new Set([currentSlideIndex - 1, currentSlideIndex, currentSlideIndex + 1])
+                    if (currentSlideIndex <= 1) indices.add(0)
+                    return [...indices].filter((i) => i >= 0 && i < slides.length).sort((a, b) => a - b)
+                  })()
+                : slides.map((_, i) => i)
+              ).map((idx) => (
+                <button
+                  key={slides[idx]?.id ?? idx}
+                  onClick={() => goToSlide(idx)}
+                  className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
+                    idx === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
+                  }`}
+                  aria-label={t('common.goToSlide', { num: idx + 1 })}
+                >
+                  {idx === currentSlideIndex && (
+                    <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
+                  )}
+                </button>
+              ))}
             </div>
-          )
-        })()}
+            <button
+              onClick={goToNext}
+              className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
+              aria-label={t('common.nextSlide')}
+            >
+              <svg className={`w-5 h-5 text-[#B87333] group-hover:translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        )}
         {/* Content strip */}
         <div
           key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
@@ -244,26 +216,26 @@ const Hero = () => {
           <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl md:text-3xl lg:text-4xl">
             {isArabic ? (currentSlide.titleAr || currentSlide.title) : (currentSlide.title || currentSlide.titleAr)}
           </h1>
-          {/* 2. Subtitle */}
+          {/* 2. Subtitle - hidden on mobile (UGREEN-style: title + buttons only) */}
           {(currentSlide.subTitle || currentSlide.subTitleAr) && (
-            <p className="mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl max-w-xl sm:max-w-2xl">
+            <p className="hidden sm:block mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl max-w-xl sm:max-w-2xl">
               {isArabic && currentSlide.subTitleAr ? currentSlide.subTitleAr : currentSlide.subTitle}
             </p>
           )}
-          {/* 3. Description */}
+          {/* 3. Description - hidden on mobile */}
           {(currentSlide.description || currentSlide.descriptionAr) && (
-            <p className="mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-lg sm:max-w-xl">
+            <p className="hidden sm:block mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-lg sm:max-w-xl">
               {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
             </p>
           )}
           <div
-            className="mt-6 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 max-w-2xl sm:max-w-3xl justify-start"
+            className="mt-4 sm:mt-10 flex flex-row gap-2 sm:gap-4 w-full max-w-2xl sm:max-w-3xl"
             dir={isArabic ? 'rtl' : 'ltr'}
           >
             {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
               <a
                 href={currentSlide.primaryCtaLink || '#'}
-                className="rounded-md bg-[#B87333] px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors inline-block text-center"
+                className="flex-1 min-w-0 rounded-md bg-[#B87333] px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors text-center"
                 {...(currentSlide.primaryCtaLink?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {isArabic && currentSlide.primaryCtaTextAr ? currentSlide.primaryCtaTextAr : (currentSlide.primaryCtaText || t('hero.exploreProduct'))}
@@ -272,7 +244,7 @@ const Hero = () => {
             {(currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr) && (
               <a
                 href={currentSlide.secondaryCtaLink || '#'}
-                className="rounded-md bg-white/10 px-8 py-3 text-base font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors border border-white/20 inline-block text-center"
+                className="flex-1 min-w-0 rounded-md bg-white/30 sm:bg-white/10 px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white backdrop-blur-sm hover:bg-white/40 sm:hover:bg-white/20 transition-colors border border-white/40 sm:border-white/20 text-center"
                 {...(currentSlide.secondaryCtaLink?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               >
                 {isArabic && currentSlide.secondaryCtaTextAr ? currentSlide.secondaryCtaTextAr : (currentSlide.secondaryCtaText || t('hero.learnMore'))}
@@ -280,10 +252,10 @@ const Hero = () => {
             )}
             {!(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr || currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr) && (
               <>
-                <Link to="/products" className="rounded-md bg-[#B87333] px-8 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors inline-block text-center">
+                <Link to="/products" className="flex-1 min-w-0 rounded-md bg-[#B87333] px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors text-center">
                   {t('hero.exploreProduct')}
                 </Link>
-                <a href="/about" className="rounded-md bg-white/10 px-8 py-3 text-base font-semibold text-white backdrop-blur-sm hover:bg-white/20 transition-colors border border-white/20 inline-block text-center">
+                <a href="/about" className="flex-1 min-w-0 rounded-md bg-white/30 sm:bg-white/10 px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white backdrop-blur-sm hover:bg-white/40 sm:hover:bg-white/20 transition-colors border border-white/40 sm:border-white/20 text-center">
                   {t('hero.learnMore')}
                 </a>
               </>

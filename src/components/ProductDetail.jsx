@@ -160,7 +160,9 @@ const ProductDetail = () => {
 
   const images = getProductImages()
 
-  const originalPrice = product.price || 0
+  const isComingSoon = product.status === 'COMING_SOON'
+  const hasPrice = product.price != null
+  const originalPrice = hasPrice ? product.price : 0
   const discount = product.discount || 0
   const discountedPrice = discount > 0 
     ? originalPrice * (1 - discount / 100) 
@@ -429,44 +431,72 @@ const ProductDetail = () => {
                 </p>
               )}
 
-              {/* Price Section */}
-              <div className="mb-6 p-5 bg-gray-50 rounded-lg">
-                {discount > 0 && (
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-800">
-                      {discount}% {t('common.off')}
-                    </span>
-                    <span className="text-base text-gray-500 line-through">
-                      {formatPrice(originalPrice)}
-                    </span>
+              {/* Price Section / Coming Soon */}
+              <div className="mb-6">
+                {isComingSoon ? (
+                  <div className="rounded-xl border-2 border-red-200 bg-gradient-to-br from-red-50 to-red-100/80 p-6">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-200/80">
+                        <svg className="h-6 w-6 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-xl font-bold text-red-600">{t('common.comingSoon')}</p>
+                        <p className="text-sm text-red-700/90">{t('productDetail.comingSoonHint') || 'Visit our store to learn more about availability.'}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-5 bg-gray-50 rounded-lg">
+                  {hasPrice ? (
+                  <>
+                    {discount > 0 && (
+                      <div className="flex items-center gap-3 mb-3">
+                        <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-800">
+                          {discount}% {t('common.off')}
+                        </span>
+                        <span className="text-base text-gray-500 line-through">
+                          {formatPrice(originalPrice)}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-2xl font-bold text-gray-900">
+                        {formatPrice(discountedPrice)}
+                      </span>
+                      {discount > 0 && (
+                        <span className="text-base text-blue-600 font-semibold">
+                          {t('common.save')} {formatPrice(originalPrice - discountedPrice)}
+                        </span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-base font-medium text-gray-600">
+                    {t('common.contactForPrice')}
+                  </span>
+                )}
                   </div>
                 )}
-                <div className="flex items-baseline gap-3">
-                  <span className="text-2xl font-bold text-gray-900">
-                    {formatPrice(discountedPrice)}
-                  </span>
-                  {discount > 0 && (
-                    <span className="text-base text-blue-600 font-semibold">
-                      {t('common.save')} {formatPrice(originalPrice - discountedPrice)}
-                    </span>
-                  )}
-                </div>
               </div>
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
-                <a
-                  href={product.ctaLink || 'https://www.grabatoz.ae/'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors text-center inline-block"
-                >
-                  {t('common.buyNow')}
-                </a>
+                {!isComingSoon && (
+                  <a
+                    href={product.ctaLink || 'https://www.crownexcel.ae/'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors text-center inline-block"
+                  >
+                    {t('common.buyNow')}
+                  </a>
+                )}
                 <button
                   type="button"
                   onClick={() => setInStoreModalOpen(true)}
-                  className="flex-1 rounded-md border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-900 shadow-sm hover:bg-gray-50 transition-colors"
+                  className={`rounded-md border border-gray-300 bg-white px-8 py-4 text-base font-semibold text-gray-900 shadow-sm hover:bg-gray-50 transition-colors ${isComingSoon ? 'flex-1 sm:max-w-xs' : 'flex-1'}`}
                 >
                   {t('common.inStore')}
                 </button>
@@ -755,7 +785,9 @@ const ProductDetail = () => {
               </h2>
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {similarProducts.map((p) => {
-                  const origPrice = p.price || 0
+                  const pIsComingSoon = p.status === 'COMING_SOON'
+                  const pHasPrice = p.price != null
+                  const origPrice = pHasPrice ? p.price : 0
                   const disc = p.discount || 0
                   const discPrice = disc > 0 ? origPrice * (1 - disc / 100) : origPrice
                   const primaryImage = p.image || p.images?.[0] || ''
@@ -765,7 +797,7 @@ const ProductDetail = () => {
                       to={`/product/${p.id}`}
                       className="group relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-xl transition-all duration-300 block"
                     >
-                      {disc > 0 && (
+                      {!pIsComingSoon && disc > 0 && (
                         <div className="absolute top-4 right-4 z-10">
                           <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
                             -{disc}%
@@ -789,14 +821,26 @@ const ProductDetail = () => {
                           {p.name}
                         </h3>
                         <div className="mt-2">
-                          {disc > 0 && (
-                            <span className="text-sm text-gray-500 line-through mr-2">
-                              {formatPrice(origPrice)}
+                          {pIsComingSoon ? (
+                            <span className="text-lg font-semibold text-red-600">
+                              {t('common.comingSoon')}
+                            </span>
+                          ) : pHasPrice ? (
+                            <>
+                              {disc > 0 && (
+                                <span className="text-sm text-gray-500 line-through mr-2">
+                                  {formatPrice(origPrice)}
+                                </span>
+                              )}
+                              <span className="text-xl font-bold text-gray-900">
+                                {formatPrice(discPrice)}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-sm font-medium text-gray-600">
+                              {t('common.contactForPrice')}
                             </span>
                           )}
-                          <span className="text-xl font-bold text-gray-900">
-                            {formatPrice(discPrice)}
-                          </span>
                         </div>
                         <span className="mt-3 inline-block text-sm font-medium text-[#B87333] group-hover:underline">
                           {t('common.viewDetails')}
