@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getCarouselSlides } from '../services/carouselService'
 import whiteBackground from '../assets/images/white-background.png'
@@ -149,117 +148,70 @@ const Hero = () => {
         <div className="absolute inset-0 bg-black/20" />
       </div>
 
-      {/* Bottom area: content + carousel controls - stacks on mobile; on desktop: content at start (left LTR, right RTL), controls at end */}
-      <div
-        className={`absolute bottom-0 left-0 right-0 z-20 flex flex-col-reverse sm:items-end gap-4 sm:gap-6 pb-4 sm:pb-6 lg:pb-8 pl-4 sm:pl-6 lg:pl-8 lg:pl-12 xl:pl-16 pr-4 sm:pr-6 lg:pr-8 ${
-          slides.length > 1 ? 'sm:flex-row-reverse sm:justify-between' : 'sm:flex-row sm:justify-start'
-        }`}
-      >
-        {/* Carousel controls - hidden on mobile (arrows + dots removed); shown on desktop only */}
-        {slides.length > 1 && (
-          <div
-            className={`hidden sm:flex flex-shrink-0 items-center justify-end gap-3 max-w-full sm:max-w-[300px] ${isArabic ? 'flex-row-reverse' : ''}`}
-            style={{ direction: isArabic ? 'rtl' : 'ltr' }}
+      {/* Prev/Next buttons - positioned on left and right edges, vertically centered (UGREEN-style) */}
+      {slides.length > 1 && (
+        <>
+          <button
+            onClick={goToPrevious}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            className={`absolute top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center ${isArabic ? 'right-4 sm:right-6' : 'left-4 sm:left-6'}`}
+            aria-label={t('common.previousSlide')}
           >
-            <button
-              onClick={goToPrevious}
-              className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label={t('common.previousSlide')}
-            >
-              <svg className={`w-5 h-5 text-[#B87333] group-hover:-translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <div className="flex items-center gap-2 min-w-0 flex-1 justify-center px-1 max-w-[200px] sm:max-w-none">
-              {(slides.length > 4
-                ? (() => {
-                    const indices = new Set([currentSlideIndex - 1, currentSlideIndex, currentSlideIndex + 1])
-                    if (currentSlideIndex <= 1) indices.add(0)
-                    return [...indices].filter((i) => i >= 0 && i < slides.length).sort((a, b) => a - b)
-                  })()
-                : slides.map((_, i) => i)
-              ).map((idx) => (
-                <button
-                  key={slides[idx]?.id ?? idx}
-                  onClick={() => goToSlide(idx)}
-                  className={`relative flex-shrink-0 h-2 rounded-full transition-all duration-300 min-w-[8px] ${
-                    idx === currentSlideIndex ? 'w-8 sm:w-10 bg-[#B87333]' : 'w-2 bg-white/60 hover:bg-white/80'
-                  }`}
-                  aria-label={t('common.goToSlide', { num: idx + 1 })}
-                >
-                  {idx === currentSlideIndex && (
-                    <div className="absolute inset-0 bg-[#B87333] rounded-full" style={{ animation: 'progress 5s linear' }} />
-                  )}
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={goToNext}
-              className="flex-shrink-0 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label={t('common.nextSlide')}
-            >
-              <svg className={`w-5 h-5 text-[#B87333] group-hover:translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        )}
-        {/* Content strip */}
+            <svg className={`w-5 h-5 text-[#B87333] group-hover:-translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            onClick={goToNext}
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            className={`absolute top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 rounded-full bg-white/95 shadow-lg backdrop-blur-sm border border-white/80 hover:bg-white hover:shadow-xl hover:scale-105 transition-all duration-200 group min-w-[44px] min-h-[44px] flex items-center justify-center ${isArabic ? 'left-4 sm:left-6' : 'right-4 sm:right-6'}`}
+            aria-label={t('common.nextSlide')}
+          >
+            <svg className={`w-5 h-5 text-[#B87333] group-hover:translate-x-0.5 transition-transform ${isArabic ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </>
+      )}
+
+      {/* Top area: centered content + button */}
+      <div
+        className="absolute top-0 left-0 right-0 z-20 flex flex-col items-center justify-center pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8"
+      >
+        {/* Content strip - centered */}
         <div
           key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
-          className={`flex-1 min-w-0 max-w-3xl sm:max-w-4xl lg:max-w-5xl ${isArabic ? 'text-right' : 'text-left'} animate-fadeInUp-slow`}
+          className="flex-1 min-w-0 max-w-3xl sm:max-w-4xl lg:max-w-5xl mx-auto text-center animate-fadeInUp-slow"
           dir={isArabic ? 'rtl' : 'ltr'}
         >
           {/* 1. Title - always shown */}
-          <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl md:text-3xl lg:text-4xl">
+          <h1 className="text-base font-bold tracking-tight text-white sm:text-xl md:text-2xl lg:text-3xl">
             {isArabic ? (currentSlide.titleAr || currentSlide.title) : (currentSlide.title || currentSlide.titleAr)}
           </h1>
-          {/* 2. Subtitle - hidden on mobile (UGREEN-style: title + buttons only) */}
+          {/* 2. Subtitle - hidden on mobile */}
           {(currentSlide.subTitle || currentSlide.subTitleAr) && (
-            <p className="hidden sm:block mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl max-w-xl sm:max-w-2xl">
+            <p className="hidden sm:block mt-4 sm:mt-6 text-lg text-gray-200 sm:text-2xl max-w-xl sm:max-w-2xl mx-auto">
               {isArabic && currentSlide.subTitleAr ? currentSlide.subTitleAr : currentSlide.subTitle}
             </p>
           )}
-          {/* 3. Description - hidden on mobile */}
-          {(currentSlide.description || currentSlide.descriptionAr) && (
-            <p className="hidden sm:block mt-2 sm:mt-4 text-base sm:text-lg md:text-xl text-gray-300 max-w-lg sm:max-w-xl">
-              {isArabic && currentSlide.descriptionAr ? currentSlide.descriptionAr : currentSlide.description}
-            </p>
-          )}
-          <div
-            className="mt-4 sm:mt-10 flex flex-row gap-2 sm:gap-4 w-full max-w-2xl sm:max-w-3xl"
-            dir={isArabic ? 'rtl' : 'ltr'}
-          >
-            {(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr) && (
-              <a
-                href={currentSlide.primaryCtaLink || '#'}
-                className="flex-1 min-w-0 rounded-md bg-[#B87333] px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors text-center"
-                {...(currentSlide.primaryCtaLink?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {isArabic && currentSlide.primaryCtaTextAr ? currentSlide.primaryCtaTextAr : (currentSlide.primaryCtaText || t('hero.exploreProduct'))}
-              </a>
-            )}
-            {(currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr) && (
-              <a
-                href={currentSlide.secondaryCtaLink || '#'}
-                className="flex-1 min-w-0 rounded-md bg-white/30 sm:bg-white/10 px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white backdrop-blur-sm hover:bg-white/40 sm:hover:bg-white/20 transition-colors border border-white/40 sm:border-white/20 text-center"
-                {...(currentSlide.secondaryCtaLink?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              >
-                {isArabic && currentSlide.secondaryCtaTextAr ? currentSlide.secondaryCtaTextAr : (currentSlide.secondaryCtaText || t('hero.learnMore'))}
-              </a>
-            )}
-            {!(currentSlide.primaryCtaText || currentSlide.primaryCtaTextAr || currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr) && (
-              <>
-                <Link to="/products" className="flex-1 min-w-0 rounded-md bg-[#B87333] px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-[#9a6029] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B87333] transition-colors text-center">
-                  {t('hero.exploreProduct')}
-                </Link>
-                <a href="/about" className="flex-1 min-w-0 rounded-md bg-white/30 sm:bg-white/10 px-4 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-semibold text-white backdrop-blur-sm hover:bg-white/40 sm:hover:bg-white/20 transition-colors border border-white/40 sm:border-white/20 text-center">
-                  {t('hero.learnMore')}
+          {/* 3. Learn More button */}
+          <div className="mt-4 sm:mt-6 flex justify-center">
+            {(() => {
+              const learnMoreHref = (currentSlide.secondaryCtaText || currentSlide.secondaryCtaTextAr)
+                ? (currentSlide.secondaryCtaLink || '#')
+                : '/about'
+              return (
+                <a
+                  href={learnMoreHref}
+                  className="rounded-md bg-white/30 sm:bg-white/10 px-4 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/40 sm:hover:bg-white/20 transition-colors border border-white/40 sm:border-white/20 text-center"
+                  {...(learnMoreHref.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  {isArabic && currentSlide.secondaryCtaTextAr ? currentSlide.secondaryCtaTextAr : (currentSlide.secondaryCtaText || t('hero.learnMore'))}
                 </a>
-              </>
-            )}
+              )
+            })()}
           </div>
         </div>
       </div>

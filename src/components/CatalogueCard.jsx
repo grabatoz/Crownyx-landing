@@ -75,22 +75,10 @@ const CatalogueCard = ({
 
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent group-hover:from-black/80 transition-colors duration-300" />
 
-      <div className={`relative z-10 flex flex-col justify-end h-full p-4 sm:p-5 ${isArabic ? 'text-right' : 'text-left'}`}>
-        <h3 className="text-base sm:text-lg font-bold text-white mb-2 leading-tight">
+      <div className={`relative z-10 flex flex-col justify-end h-full p-4 sm:p-5 text-center`}>
+        <h3 className="text-base sm:text-lg font-bold text-white leading-tight">
           {getTitle(item)}
         </h3>
-
-        <div className={`flex items-center text-white/90 font-semibold text-xs group-hover:text-white transition-colors ${isArabic ? 'flex-row-reverse' : ''}`}>
-          <span>{t('productCatalogue.exploreCollection')}</span>
-          <svg
-            className={`w-4 h-4 transform group-hover:translate-x-1 transition-transform ${isArabic ? 'mr-1 rotate-180 group-hover:-translate-x-1' : 'ml-1'}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </div>
       </div>
 
       <div className="absolute inset-0 border-2 border-transparent group-hover:border-white/30 rounded-2xl transition-colors duration-300 pointer-events-none" />
