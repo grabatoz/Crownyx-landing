@@ -96,7 +96,7 @@ const Hero = () => {
 
   if (loading && slides.length === 0) {
     return (
-      <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-[calc(100vh-8rem)] flex items-center justify-center">
+      <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen flex items-center justify-center">
         <div className="text-white/70">{t('common.loadingCarousel')}</div>
       </section>
     )
@@ -111,7 +111,7 @@ const Hero = () => {
   const mediaStyle = { filter: 'brightness(0.85)' }
 
   return (
-    <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-[calc(100vh-8rem)]" dir={isArabic ? 'rtl' : 'ltr'}>
+    <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen" dir={isArabic ? 'rtl' : 'ltr'}>
       <div className="absolute inset-0 z-[1]">
         <img
           src={whiteBackground}
@@ -178,7 +178,7 @@ const Hero = () => {
 
       {/* Top area: centered content + button */}
       <div
-        className="absolute top-0 left-0 right-0 z-20 flex flex-col items-center justify-center pt-4 sm:pt-6 lg:pt-8 px-4 sm:px-6 lg:px-8"
+        className="absolute top-0 left-0 right-0 z-20 flex flex-col items-center justify-center pt-24 sm:pt-32 lg:pt-40 px-4 sm:px-6 lg:px-8"
       >
         {/* Content strip - centered */}
         <div

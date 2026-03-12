@@ -24,14 +24,16 @@ import BackToTop from './components/BackToTop'
 
 function HomePage() {
   return (
-    <>
-      <Hero />
+    <div className="pt-20 sm:pt-32">
+      <div className="-mt-20 sm:-mt-32">
+        <Hero />
+      </div>
       <ProductCatalogue />
       <Features />
       <ProductGrid />
       <AvailableAt />
       <ReviewsCarousel />
-    </>
+    </div>
   )
 }
 

@@ -105,7 +105,7 @@ const ProductsPage = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <main className="relative pt-8 pb-24 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+      <main className="relative pt-24 sm:pt-32 pb-24 overflow-hidden" dir={isArabic ? 'rtl' : 'ltr'}>
         <AbstractBackground variant="gradient" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">

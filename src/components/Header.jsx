@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '../hooks/useLanguage'
@@ -7,6 +7,18 @@ import { useCatalogue } from '../contexts/CatalogueContext'
 import { useMenu } from '../contexts/MenuContext'
 import logoImage from '../assets/images/crownyx.png'
 import { resolveLogoUrl } from '../services/brandingService'
+
+/** Desktop = md and up (768px) */
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 768)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const handler = (e) => setDesktop(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [])
+  return desktop
+}
 
 const Header = () => {
   const navigate = useNavigate()
@@ -19,6 +31,16 @@ const Header = () => {
   const { isMenuOpen: isDrawerOpen, setIsMenuOpen: setIsDrawerOpen } = useMenu()
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
+  const [isNavHovered, setIsNavHovered] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const isDesktop = useIsDesktop()
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 50)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const handleSearch = (e) => {
     e.preventDefault()
@@ -58,29 +80,45 @@ const Header = () => {
   ]
 
   const logoUrl = branding?.logo ? resolveLogoUrl(branding.logo) : logoImage
-  const headerStyle = branding
-    ? (() => {
-        const style = { color: branding.navbarIconColor }
-        if (branding.navbarBackgroundType === 'solid') {
-          style.backgroundColor = branding.navbarBackgroundSolid
-        } else if (branding.navbarBackgroundType === 'gradient' && branding.navbarBackgroundGradient) {
-          style.backgroundImage = branding.navbarBackgroundGradient
-        } else if (branding.navbarBackgroundType === 'image' && branding.navbarBackgroundImage) {
-          const bgUrl = resolveLogoUrl(branding.navbarBackgroundImage)
-          style.backgroundImage = bgUrl ? `url(${bgUrl})` : undefined
-          style.backgroundSize = 'cover'
-          style.backgroundPosition = 'center'
-        }
-        return style
-      })()
-    : undefined
-  const headerClassName = branding
-    ? 'sticky top-0 z-50'
-    : 'sticky top-0 z-50 bg-gradient-to-r from-[#1a1108] to-[#B87333]'
-  const navColorClass = branding ? 'text-inherit' : 'text-white'
+
+  // UGREEN-style: transparent at top; on scroll or hover (desktop) show backend color. Mobile: transparent at top, colored on scroll.
+  const getHeaderStyle = () => {
+    const base = { transition: 'background-color 0.25s ease, background-image 0.25s ease' }
+    const showBg = isScrolled || (isDesktop && isNavHovered)
+    if (!showBg) {
+      return { ...base, backgroundColor: 'transparent', backgroundImage: 'none' }
+    }
+    if (branding) {
+      const style = { ...base, color: branding.navbarIconColor }
+      if (branding.navbarBackgroundType === 'solid') {
+        style.backgroundColor = branding.navbarBackgroundSolid
+      } else if (branding.navbarBackgroundType === 'gradient' && branding.navbarBackgroundGradient) {
+        style.backgroundImage = branding.navbarBackgroundGradient
+      } else if (branding.navbarBackgroundType === 'image' && branding.navbarBackgroundImage) {
+        const bgUrl = resolveLogoUrl(branding.navbarBackgroundImage)
+        style.backgroundImage = bgUrl ? `url(${bgUrl})` : undefined
+        style.backgroundSize = 'cover'
+        style.backgroundPosition = 'center'
+      } else {
+        style.backgroundColor = branding.navbarBackgroundSolid || '#ffffff'
+      }
+      return style
+    }
+    return { ...base, background: 'linear-gradient(to right, #1a1108, #B87333)' }
+  }
+
+  const headerStyle = getHeaderStyle()
+  const showBg = isScrolled || (isDesktop && isNavHovered)
+  const navColorClass = showBg && branding ? 'text-inherit' : 'text-white'
 
   return (
-    <header className={headerClassName} style={headerStyle} dir="ltr">
+    <header
+      className="fixed top-0 left-0 right-0 z-50"
+      style={headerStyle}
+      dir="ltr"
+      onMouseEnter={() => isDesktop && setIsNavHovered(true)}
+      onMouseLeave={() => isDesktop && setIsNavHovered(false)}
+    >
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-20 sm:h-32 items-center justify-between gap-4">
           {/* Left: Logo (mobile) | Hamburger (desktop) - equal flex space */}
