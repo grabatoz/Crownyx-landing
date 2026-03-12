@@ -111,6 +111,10 @@
     "contactUs": "Contact Us",
     "phone": "Phone"
   },
+  "availableAt": {
+    "title": "Available at:",
+    "buyAt": "Buy at {{store}}"
+  },
   "reviewsCarousel": {
     "sectionLabel": "Reviews",
     "title": "What Our Customers Say",

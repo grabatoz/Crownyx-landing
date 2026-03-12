@@ -89,6 +89,10 @@
     "subtitle": "استكشف مجموعتنا الكاملة من المنتجات المميزة",
     "learnMore": "اعرف المزيد"
   },
+  "availableAt": {
+    "title": "متوفر في:",
+    "buyAt": "اشتري من {{store}}"
+  },
   "reviewsCarousel": {
     "sectionLabel": "التقييمات",
     "title": "ماذا يقول عملاؤنا",

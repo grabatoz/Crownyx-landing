@@ -8,6 +8,7 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import Features from './components/Features'
 import ProductCatalogue from './components/ProductCatalogue'
+import AvailableAt from './components/AvailableAt'
 import ReviewsCarousel from './components/ReviewsCarousel'
 import ProductGrid from './components/ProductGrid'
 import Footer from './components/Footer'
@@ -28,6 +29,7 @@ function HomePage() {
       <ProductCatalogue />
       <Features />
       <ProductGrid />
+      <AvailableAt />
       <ReviewsCarousel />
     </>
   )
