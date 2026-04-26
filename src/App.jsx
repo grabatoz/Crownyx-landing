@@ -24,8 +24,8 @@ import BackToTop from './components/BackToTop'
 
 function HomePage() {
   return (
-    <div className="pt-20 sm:pt-32">
-      <div className="-mt-20 sm:-mt-32">
+    <div className="w-full min-w-0 pt-20 sm:pt-32">
+      <div className="w-full min-w-0 -mt-20 sm:-mt-32">
         <Hero />
       </div>
       <ProductCatalogue />
@@ -55,7 +55,7 @@ function App() {
       <BrandingProvider>
           <CatalogueProvider>
           <MenuProvider>
-          <div className="min-h-screen bg-[#f9fafb]" dir={isRTL ? 'rtl' : 'ltr'}>
+          <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#f9fafb]" dir={isRTL ? 'rtl' : 'ltr'}>
           <ScrollToTop />
           <Header />
           <Routes>

@@ -9,13 +9,13 @@ const PARTNERS = [
   {
     id: 'amazon',
     name: 'Amazon',
-    href: 'https://www.amazon.ae',
+    href: 'https://www.amazon.ae/s?k=CROWNYX&ref=bl_dp_s_web_0',
     logo: amazonLogo,
   },
   {
     id: 'noon',
     name: 'Noon',
-    href: 'https://www.noon.com',
+    href: 'https://www.noon.com/uae-en/crownyx/',
     logo: noonLogo,
   },
 ]

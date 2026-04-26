@@ -11,7 +11,19 @@ const Hero = () => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
+  const [heroMediaReady, setHeroMediaReady] = useState(false)
   const intervalRef = useRef(null)
+
+  // Warm browser cache for every slide so navigation does not keep showing a stale frame
+  useEffect(() => {
+    if (!slides.length) return
+    for (const slide of slides) {
+      if (slide.mediaType === 'image' && slide.mediaUrl) {
+        const img = new Image()
+        img.src = slide.mediaUrl
+      }
+    }
+  }, [slides])
 
   // Fetch carousel slides when the page loads
   useEffect(() => {
@@ -31,6 +43,33 @@ const Hero = () => {
     return () => { cancelled = true }
   }, [])
 
+  const currentSlide = slides[currentSlideIndex]
+
+  // Avoid showing the previous slide's bitmap while the new URL is still loading (browser quirk)
+  useEffect(() => {
+    if (!currentSlide) return
+    let cancelled = false
+    if (currentSlide.mediaType === 'video') {
+      setHeroMediaReady(false)
+      return
+    }
+    setHeroMediaReady(false)
+    const url = currentSlide.mediaUrl
+    if (!url) {
+      setHeroMediaReady(true)
+      return () => { cancelled = true }
+    }
+    const probe = new Image()
+    const markReady = () => {
+      if (!cancelled) setHeroMediaReady(true)
+    }
+    probe.onload = markReady
+    probe.onerror = markReady
+    probe.src = url
+    if (probe.complete) markReady()
+    return () => { cancelled = true }
+  }, [currentSlide?.id, currentSlide?.mediaUrl, currentSlide?.mediaType])
+
   // Auto-advance: use interval only for image slides; video slides advance on video 'ended'
   useEffect(() => {
     const currentIsVideo = slides[currentSlideIndex]?.mediaType === 'video'
@@ -47,15 +86,6 @@ const Hero = () => {
       }
     }
   }, [slides.length, isPaused, currentSlideIndex, slides])
-
-  const goToSlide = (index) => {
-    if (index === currentSlideIndex) return
-    setIsTransitioning(true)
-    setTimeout(() => {
-      setCurrentSlideIndex(index)
-      setIsTransitioning(false)
-    }, 300)
-  }
 
   const goToPrevious = () => {
     setIsTransitioning(true)
@@ -75,28 +105,48 @@ const Hero = () => {
 
   const renderMedia = (slide, className, extraProps = {}) => {
     if (!slide) return null
-    const { onVideoEnd, loop, ...rest } = extraProps
+    const {
+      onVideoEnd,
+      loop,
+      onVideoReady,
+      fetchPriority,
+      imageKey,
+      ...rest
+    } = extraProps
     const common = { className, ...rest }
     if (slide.mediaType === 'video') {
       return (
         <video
+          key={imageKey}
           src={slide.mediaUrl}
           muted
           playsInline
           autoPlay
+          preload="auto"
           loop={!!loop}
           onEnded={loop ? undefined : onVideoEnd}
+          onLoadedData={onVideoReady}
+          onError={onVideoReady}
           {...common}
-          style={{ ...(rest.style || {}), objectFit: 'cover', objectPosition: 'center' }}
+          style={{ ...rest.style, objectFit: 'cover', objectPosition: 'center' }}
         />
       )
     }
-    return <img src={slide.mediaUrl} alt={slide.title || t('common.slide')} {...common} />
+    return (
+      <img
+        key={imageKey}
+        src={slide.mediaUrl}
+        alt={slide.title || t('common.slide')}
+        fetchPriority={fetchPriority}
+        decoding="async"
+        {...common}
+      />
+    )
   }
 
   if (loading && slides.length === 0) {
     return (
-      <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen flex items-center justify-center">
+      <section id="home" className="relative w-full min-w-0 bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen flex items-center justify-center">
         <div className="text-white/70">{t('common.loadingCarousel')}</div>
       </section>
     )
@@ -104,14 +154,14 @@ const Hero = () => {
 
   if (slides.length === 0) return null
 
-  const currentSlide = slides[currentSlideIndex]
   const prevSlide = slides[(currentSlideIndex - 1 + slides.length) % slides.length]
   const nextSlide = slides[(currentSlideIndex + 1) % slides.length]
   const mediaClass = 'h-full w-full object-cover'
   const mediaStyle = { filter: 'brightness(0.85)' }
+  const heroOpacityClass = heroMediaReady ? 'opacity-100' : 'opacity-0'
 
   return (
-    <section id="home" className="relative bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen" dir={isArabic ? 'rtl' : 'ltr'}>
+    <section id="home" className="relative w-full min-w-0 bg-gray-900 overflow-hidden min-h-[70vh] sm:min-h-0 sm:h-screen">
       <div className="absolute inset-0 z-[1]">
         <img
           src={whiteBackground}
@@ -132,10 +182,13 @@ const Hero = () => {
           className={`absolute inset-0 ${currentSlide?.mediaType === 'video' ? 'bg-white' : ''}`}
           style={currentSlide?.mediaType === 'video' ? { backgroundImage: `url(${whiteBackground})`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}
         >
-          {renderMedia(currentSlide, `${mediaClass} transition-all duration-700 ${isTransitioning ? 'scale-105 opacity-90' : 'scale-100 opacity-100'}`, {
+          {renderMedia(currentSlide, `${mediaClass} transition-all duration-700 ${heroOpacityClass} ${isTransitioning ? 'scale-105 brightness-90' : 'scale-100'}`, {
             style: mediaStyle,
             loop: slides.length === 1,
             onVideoEnd: slides.length > 1 ? () => goToNext() : undefined,
+            onVideoReady: () => setHeroMediaReady(true),
+            imageKey: currentSlide?.id ? `hero-${currentSlide.id}` : `hero-${currentSlideIndex}`,
+            fetchPriority: currentSlideIndex === 0 && currentSlide?.mediaType === 'image' ? 'high' : undefined,
           })}
         </div>
 
@@ -184,7 +237,6 @@ const Hero = () => {
         <div
           key={`slide-${currentSlideIndex}-${currentSlide?.id ?? ''}`}
           className="flex-1 min-w-0 max-w-3xl sm:max-w-4xl lg:max-w-5xl mx-auto text-center animate-fadeInUp-slow"
-          dir={isArabic ? 'rtl' : 'ltr'}
         >
           {/* 1. Title - always shown */}
           <h1 className="text-base font-bold tracking-tight text-white sm:text-xl md:text-2xl lg:text-3xl">
