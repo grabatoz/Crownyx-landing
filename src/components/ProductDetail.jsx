@@ -161,20 +161,6 @@ const ProductDetail = () => {
   const images = getProductImages()
 
   const isComingSoon = product.status === 'COMING_SOON'
-  const hasPrice = product.price != null
-  const originalPrice = hasPrice ? product.price : 0
-  const discount = product.discount || 0
-  const discountedPrice = discount > 0 
-    ? originalPrice * (1 - discount / 100) 
-    : originalPrice
-
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-AE', {
-      style: 'currency',
-      currency: 'AED',
-      minimumFractionDigits: 2,
-    }).format(price)
-  }
 
   const formatReviewDate = (value) => {
     if (value == null || value === '') return ''
@@ -431,9 +417,8 @@ const ProductDetail = () => {
                 </p>
               )}
 
-              {/* Price Section / Coming Soon */}
-              <div className="mb-6">
-                {isComingSoon ? (
+              {isComingSoon && (
+                <div className="mb-6">
                   <div className="rounded-xl border-2 border-red-200 bg-gradient-to-br from-red-50 to-red-100/80 p-6">
                     <div className="flex items-center gap-3">
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-200/80">
@@ -447,39 +432,8 @@ const ProductDetail = () => {
                       </div>
                     </div>
                   </div>
-                ) : (
-                  <div className="p-5 bg-gray-50 rounded-lg">
-                  {hasPrice ? (
-                  <>
-                    {discount > 0 && (
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className="inline-flex items-center rounded-full bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-800">
-                          {discount}% {t('common.off')}
-                        </span>
-                        <span className="text-base text-gray-500 line-through">
-                          {formatPrice(originalPrice)}
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex items-baseline gap-3">
-                      <span className="text-2xl font-bold text-gray-900">
-                        {formatPrice(discountedPrice)}
-                      </span>
-                      {discount > 0 && (
-                        <span className="text-base text-blue-600 font-semibold">
-                          {t('common.save')} {formatPrice(originalPrice - discountedPrice)}
-                        </span>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <span className="text-base font-medium text-gray-600">
-                    {t('common.contactForPrice')}
-                  </span>
-                )}
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
@@ -786,10 +740,6 @@ const ProductDetail = () => {
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {similarProducts.map((p) => {
                   const pIsComingSoon = p.status === 'COMING_SOON'
-                  const pHasPrice = p.price != null
-                  const origPrice = pHasPrice ? p.price : 0
-                  const disc = p.discount || 0
-                  const discPrice = disc > 0 ? origPrice * (1 - disc / 100) : origPrice
                   const primaryImage = p.image || p.images?.[0] || ''
                   return (
                     <Link
@@ -797,13 +747,6 @@ const ProductDetail = () => {
                       to={`/product/${p.id}`}
                       className="group relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-xl transition-all duration-300 block"
                     >
-                      {!pIsComingSoon && disc > 0 && (
-                        <div className="absolute top-4 right-4 z-10">
-                          <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
-                            -{disc}%
-                          </span>
-                        </div>
-                      )}
                       <div className="aspect-square overflow-hidden bg-gray-100">
                         <img
                           src={primaryImage}
@@ -820,28 +763,13 @@ const ProductDetail = () => {
                         <h3 className="text-lg font-semibold text-gray-900 mt-1 mb-2 line-clamp-2">
                           {p.name}
                         </h3>
-                        <div className="mt-2">
-                          {pIsComingSoon ? (
+                        {pIsComingSoon && (
+                          <div className="mt-2">
                             <span className="text-lg font-semibold text-red-600">
                               {t('common.comingSoon')}
                             </span>
-                          ) : pHasPrice ? (
-                            <>
-                              {disc > 0 && (
-                                <span className="text-sm text-gray-500 line-through mr-2">
-                                  {formatPrice(origPrice)}
-                                </span>
-                              )}
-                              <span className="text-xl font-bold text-gray-900">
-                                {formatPrice(discPrice)}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-sm font-medium text-gray-600">
-                              {t('common.contactForPrice')}
-                            </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
                         <span className="mt-3 inline-block text-sm font-medium text-[#B87333] group-hover:underline">
                           {t('common.viewDetails')}
                         </span>

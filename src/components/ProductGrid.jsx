@@ -31,14 +31,6 @@ const ProductGrid = () => {
     return () => { cancelled = true }
   }, [])
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-AE', {
-      style: 'currency',
-      currency: 'AED',
-      minimumFractionDigits: 2,
-    }).format(price)
-  }
-
   const getProductUrl = (product) => {
     if (product.hasDetailPage) return `/product/${product.id}`
     if (product.ctaLink) return product.ctaLink
@@ -80,12 +72,6 @@ const ProductGrid = () => {
           <div className="mx-auto mt-16 grid max-w-2xl grid-cols-1 gap-8 sm:grid-cols-2 lg:mx-0 lg:max-w-none lg:grid-cols-4">
             {products.map((product, index) => {
               const isComingSoon = product.status === 'COMING_SOON'
-              const hasPrice = product.price != null
-              const originalPrice = hasPrice ? product.price : 0
-              const discount = product.discount || 0
-              const discountedPrice = discount > 0 
-                ? originalPrice * (1 - discount / 100) 
-                : originalPrice
 
               const wrapperProps = {
                 href: getProductUrl(product),
@@ -100,14 +86,6 @@ const ProductGrid = () => {
                   className="group relative overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-900/5 hover:shadow-lg transition-all duration-300 cursor-pointer"
                 >
                   <a {...wrapperProps}>
-                  {!isComingSoon && discount > 0 && (
-                    <div className="absolute top-4 right-4 z-10">
-                      <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
-                        -{discount}%
-                      </span>
-                    </div>
-                  )}
-                  
                   <div className="aspect-square overflow-hidden bg-gray-100">
                     <img
                       src={product.image}
@@ -128,38 +106,13 @@ const ProductGrid = () => {
                       {product.description}
                     </p>
                     
-                    <div className="mb-4">
-                      {isComingSoon ? (
+                    {isComingSoon && (
+                      <div className="mb-4">
                         <span className="text-lg sm:text-xl font-semibold text-red-600">
                           {t('common.comingSoon')}
                         </span>
-                      ) : hasPrice ? (
-                          <>
-                            {discount > 0 && (
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="text-xs text-gray-500 line-through">
-                                  {formatPrice(originalPrice)}
-                                </span>
-                              </div>
-                            )}
-                            <div className="flex items-baseline gap-2">
-                              <span className="text-2xl font-bold text-gray-900">
-                                {formatPrice(discountedPrice)}
-                              </span>
-                              {discount > 0 && (
-                                <span className="text-xs text-blue-600 font-semibold">
-                                  Save {formatPrice(originalPrice - discountedPrice)}
-                                </span>
-                              )}
-                            </div>
-                          </>
-                      ) : (
-                        <span className="text-sm font-medium text-gray-600">
-                          {t('common.contactForPrice')}
-                        </span>
-                      )
-                    }
-                    </div>
+                      </div>
+                    )}
 
                     <span className="text-sm font-semibold text-[#3b82f6] hover:text-[#a855f7] transition-colors">
                       {t('productGrid.learnMore')} →

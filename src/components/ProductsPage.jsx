@@ -64,14 +64,6 @@ const ProductsPage = () => {
     }
   }
 
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('en-AE', {
-      style: 'currency',
-      currency: 'AED',
-      minimumFractionDigits: 2,
-    }).format(price)
-  }
-
   const getProductUrl = (product) => {
     if (product.hasDetailPage) return `/product/${product.id}`
     if (product.ctaLink) return product.ctaLink
@@ -179,12 +171,6 @@ const ProductsPage = () => {
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
               {products.map((product, index) => {
                 const isComingSoon = product.status === 'COMING_SOON'
-                const hasPrice = product.price != null
-                const originalPrice = hasPrice ? product.price : 0
-                const discount = product.discount || 0
-                const discountedPrice = discount > 0
-                  ? originalPrice * (1 - discount / 100)
-                  : originalPrice
 
                 const wrapperProps = {
                   href: getProductUrl(product),
@@ -199,14 +185,6 @@ const ProductsPage = () => {
                     className="group relative overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-gray-900/5 hover:shadow-xl transition-all duration-300 cursor-pointer"
                   >
                     <a {...wrapperProps}>
-                      {!isComingSoon && discount > 0 && (
-                        <div className="absolute top-4 right-4 z-10">
-                          <span className="inline-flex items-center rounded-full bg-red-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
-                            -{discount}%
-                          </span>
-                        </div>
-                      )}
-
                       <div className="aspect-square overflow-hidden bg-gray-100">
                         <img
                           src={getPrimaryImage(product)}
@@ -230,38 +208,13 @@ const ProductsPage = () => {
                           {product.description}
                         </p>
 
-                        <div className="mb-2 sm:mb-4">
-                          {isComingSoon ? (
+                        {isComingSoon && (
+                          <div className="mb-2 sm:mb-4">
                             <span className="text-lg sm:text-xl font-semibold text-red-600">
                               {t('common.comingSoon')}
                             </span>
-                          ) : hasPrice ? (
-                              <>
-                                {discount > 0 && (
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-xs text-gray-500 line-through">
-                                      {formatPrice(originalPrice)}
-                                    </span>
-                                  </div>
-                                )}
-                                <div className="flex items-baseline gap-2">
-                                  <span className="text-lg sm:text-2xl font-bold text-gray-900">
-                                    {formatPrice(discountedPrice)}
-                                  </span>
-                                  {discount > 0 && (
-                                    <span className="text-xs text-blue-600 font-semibold">
-                                      Save {formatPrice(originalPrice - discountedPrice)}
-                                    </span>
-                                  )}
-                                </div>
-                              </>
-                            ) : (
-                              <span className="text-sm font-medium text-gray-600">
-                                {t('common.contactForPrice')}
-                              </span>
-                            )
-                          }
-                        </div>
+                          </div>
+                        )}
 
                         <span className="block w-full rounded-md bg-[#3b82f6] px-4 py-2 text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors text-center">
                           {t('catalogue.viewDetails')}
@@ -279,12 +232,6 @@ const ProductsPage = () => {
             <div className="space-y-1.5 sm:space-y-4">
               {products.map((product, index) => {
                 const isComingSoon = product.status === 'COMING_SOON'
-                const hasPrice = product.price != null
-                const originalPrice = hasPrice ? product.price : 0
-                const discount = product.discount || 0
-                const discountedPrice = discount > 0
-                  ? originalPrice * (1 - discount / 100)
-                  : originalPrice
 
                 const listWrapperProps = {
                   href: getProductUrl(product),
@@ -314,11 +261,6 @@ const ProductsPage = () => {
                               <span className="text-xs font-semibold text-[#3b82f6] uppercase tracking-wide">
                                 {product.catalogue?.title || product.brand || ''}
                               </span>
-                              {!isComingSoon && discount > 0 && (
-                                <span className="inline-flex items-center rounded-full bg-red-500 px-2 py-1 text-xs font-bold text-white">
-                                  -{discount}%
-                                </span>
-                              )}
                             </div>
 
                             <h3 className="text-sm sm:text-[1.20rem] font-semibold text-gray-900 mb-1 sm:mb-2 line-clamp-1 sm:line-clamp-2">
@@ -331,28 +273,11 @@ const ProductsPage = () => {
                           </div>
 
                           <div className="flex flex-col items-start gap-2 sm:gap-3 mt-2 sm:mt-4">
-                            <div>
-                            {isComingSoon ? (
+                            {isComingSoon && (
                               <p className="text-lg sm:text-xl font-semibold text-red-600">
                                 {t('common.comingSoon')}
                               </p>
-                            ) : hasPrice ? (
-                              <>
-                                {discount > 0 && (
-                                  <p className="text-xs text-gray-500 line-through mb-1">
-                                    {formatPrice(originalPrice)}
-                                  </p>
-                                )}
-                                <p className="text-base sm:text-2xl font-bold text-gray-900">
-                                  {formatPrice(discountedPrice)}
-                                </p>
-                              </>
-                            ) : (
-                              <p className="text-sm font-medium text-gray-600">
-                                {t('common.contactForPrice')}
-                              </p>
                             )}
-                          </div>
 
                             <span className="inline-block rounded-md bg-[#3b82f6] px-4 sm:px-6 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#2563eb] transition-colors w-full sm:w-auto text-center">
                               {t('catalogue.viewDetails')}
