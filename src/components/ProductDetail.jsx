@@ -180,7 +180,7 @@ const ProductDetail = () => {
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 z-10">
           {/* Back Button */}
           <button
-            onClick={() => navigate('/products')}
+            onClick={() => navigate(-1)}
             className="mb-6 flex items-center text-gray-600 hover:text-gray-900 transition-colors"
           >
             <svg className="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
