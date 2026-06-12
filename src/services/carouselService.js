@@ -17,7 +17,7 @@ const getApiBaseUrl = () => {
  */
 export async function getCarouselSlides() {
   const baseUrl = getApiBaseUrl()
-  const url = baseUrl ? `${baseUrl.replace(/\/$/, '')}/carousel/slides` : '/api/carousel/slides'
+  const url = baseUrl ? `${baseUrl.replace(/\/$/, '')}/carousel/slides` : '/api/v1/carousel/slides'
 
   const response = await fetch(url, {
     method: 'GET',
