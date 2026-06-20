@@ -43,6 +43,175 @@ const ProductDetail = () => {
   const [fullscreenVideoPlaying, setFullscreenVideoPlaying] = useState(false)
   const [featureVideoPlayingKey, setFeatureVideoPlayingKey] = useState(null)
 
+  // Local Variation States
+  const [selectedColor, setSelectedColor] = useState(null)
+  const [selectedOS, setSelectedOS] = useState(null)
+
+  // Auto-select first available color/OS when product changes
+  useEffect(() => {
+    if (product) {
+      if (product.colors?.length > 0) {
+        const firstInStock = product.colors.find((c) => c.stock > 0)
+        setSelectedColor(firstInStock || product.colors[0])
+      } else {
+        setSelectedColor(null)
+      }
+
+      if (product.osOptions?.length > 0) {
+        const firstInStock = product.osOptions.find((o) => o.stock > 0)
+        setSelectedOS(firstInStock || product.osOptions[0])
+      } else {
+        setSelectedOS(null)
+      }
+    }
+  }, [product])
+
+  // Pricing override calculations
+  const activePrice = (() => {
+    if (!product) return null
+    if (selectedColor && selectedColor.price !== null && selectedColor.price !== undefined) {
+      return selectedColor.price
+    }
+    if (selectedOS && selectedOS.price !== null && selectedOS.price !== undefined) {
+      return selectedOS.price
+    }
+    return product.price
+  })()
+
+  // Handle products — images are already normalized to URL strings by productService
+  const getProductImages = () => {
+    if (product?.images && product.images.length > 0) {
+      return product.images
+    }
+    return product?.image ? [product.image] : []
+  }
+
+  // Image override logic
+  const getDisplayedImages = () => {
+    const defaultImages = getProductImages()
+    if (selectedColor && selectedColor.image) {
+      const idx = defaultImages.indexOf(selectedColor.image)
+      if (idx !== -1) {
+        return defaultImages
+      } else {
+        return [selectedColor.image, ...defaultImages]
+      }
+    }
+    return defaultImages
+  }
+
+  // Stock out calculation
+  const isOutOfStock = (() => {
+    if (!product) return false
+    if (!product.showStockOut) return false
+    if (selectedColor && selectedColor.stock <= 0) return true
+    if (selectedOS && selectedOS.stock <= 0) return true
+    return false
+  })()
+
+  const cannotPurchase = !product?.canPurchase || isOutOfStock
+
+  const renderOptionGroup = (title, options, activeId, onSelect, layout = 'BUTTONS', isColor = false, isOS = false) => {
+    return (
+      <div className="space-y-3">
+        <span className="text-sm font-bold text-gray-900 block">
+          {title.endsWith(':') || title.includes(':') ? title : `${title}:`}
+        </span>
+        {layout === 'CARDS' ? (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {options.map((opt) => {
+              const isActive = opt.id === activeId
+              const isOptOutOfStock = opt.showStockOut && !opt.inStock
+              // Calculate final override or base price with discount
+              const finalPrice = opt.price !== null && opt.price !== undefined
+                ? (opt.price * (100 - (opt.discount || product?.discount || 0))) / 100
+                : (product?.price !== null && product?.price !== undefined
+                  ? (product.price * (100 - (product.discount || 0))) / 100
+                  : null)
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => !isOptOutOfStock && onSelect(opt)}
+                  className={`relative p-4 rounded-xl border transition-all duration-200 flex flex-col items-center justify-center text-center gap-2 w-full min-h-[160px] focus:outline-none ${
+                    isActive
+                      ? 'border-[#3b82f6] bg-[#3b82f6]/5 ring-1 ring-[#3b82f6]'
+                      : 'border-gray-200 bg-white hover:border-gray-300 text-gray-700'
+                  } ${isOptOutOfStock ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                >
+                  {opt.image && (
+                    <img src={opt.image} alt={opt.label || opt.color || opt.name} className="w-16 h-16 object-contain rounded-md shrink-0 mb-1" />
+                  )}
+                  {isColor && !opt.image && (
+                    <span
+                      className="w-8 h-8 rounded-full border border-gray-300 shadow-inner shrink-0 mb-1"
+                      style={{
+                        backgroundColor: opt.color.startsWith('#') || ['red', 'blue', 'green', 'black', 'white', 'yellow', 'gray', 'purple', 'pink', 'orange'].includes(opt.color.toLowerCase())
+                          ? opt.color
+                          : '#ccc'
+                      }}
+                    ></span>
+                  )}
+                  <span className="text-sm font-medium text-gray-800 leading-tight">
+                    {opt.label || opt.color || opt.name}
+                  </span>
+                  {finalPrice !== null && (
+                    <span className="text-sm font-bold text-gray-950 mt-1 block">
+                      AED {finalPrice.toFixed(2)}
+                    </span>
+                  )}
+                  {isOptOutOfStock && (
+                    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
+                      <div className="absolute top-1/2 left-1/2 w-[150%] h-[1.5px] bg-gray-400/60 dark:bg-gray-500/60 -translate-x-1/2 -translate-y-1/2 rotate-[25deg]"></div>
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-3">
+            {options.map((opt) => {
+              const isActive = opt.id === activeId
+              const isOptOutOfStock = opt.showStockOut && !opt.inStock
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => !isOptOutOfStock && onSelect(opt)}
+                  className={`relative px-6 py-3 text-sm font-medium rounded-xl border transition-all duration-200 flex items-center justify-center gap-2 min-w-[90px] focus:outline-none ${
+                    isActive
+                      ? 'bg-[#3b82f6]/10 border-[#3b82f6] text-[#3b82f6] font-semibold'
+                      : 'bg-white border-gray-300 text-gray-800 hover:border-gray-400'
+                  } ${isOptOutOfStock ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
+                >
+                  {isColor && !opt.image && (
+                    <span
+                      className="w-4 h-4 rounded-full border border-gray-300 shadow-inner shrink-0"
+                      style={{
+                        backgroundColor: opt.color.startsWith('#') || ['red', 'blue', 'green', 'black', 'white', 'yellow', 'gray', 'purple', 'pink', 'orange'].includes(opt.color.toLowerCase())
+                          ? opt.color
+                          : '#ccc'
+                      }}
+                    ></span>
+                  )}
+                  <span>
+                    {opt.label || opt.color || opt.name}
+                  </span>
+                  {isOptOutOfStock && (
+                    <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
+                      <div className="absolute top-1/2 left-1/2 w-[141%] h-[1.5px] bg-gray-400 -translate-x-1/2 -translate-y-1/2 rotate-45 transform origin-center"></div>
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    )
+  }
+
   const PAUSE_AFTER_MANUAL_MS = 10000
   const markManualChange = () => { lastManualChangeRef.current = Date.now() }
 
@@ -83,7 +252,7 @@ const ProductDetail = () => {
   }, [product?.id, product?.catalogueId])
 
   // Auto-rotate main image every 5 seconds (paused when fullscreen, hover, or recent manual change)
-  const imageCount = product?.images?.length || (product?.image ? 1 : 0)
+  const imageCount = product ? getDisplayedImages().length : 0
   useEffect(() => {
     setMainVideoPlaying(false)
     if (fullscreenImageOpen) setFullscreenVideoPlaying(false)
@@ -137,13 +306,7 @@ const ProductDetail = () => {
     return /\.(mp4|webm|mov|ogg|ogv)(\?|$)/.test(u) || u.includes('/video/')
   }
 
-  // Handle products — images are already normalized to URL strings by productService
-  const getProductImages = () => {
-    if (product?.images && product.images.length > 0) {
-      return product.images
-    }
-    return product?.image ? [product.image] : []
-  }
+
 
   if (!product) {
     return (
@@ -158,9 +321,78 @@ const ProductDetail = () => {
     )
   }
 
-  const images = getProductImages()
+  const images = getDisplayedImages()
 
   const isComingSoon = product.status === 'COMING_SOON'
+
+  const variationOptions = product.variations?.length > 0 ? [
+    {
+      id: product.id,
+      label: product.variationLabel || 'Current',
+      image: product.image || (product.images && product.images[0]) || '',
+      inStock: product.colors?.length > 0 ? product.colors.some(c => c.stock > 0) : (product.osOptions?.length > 0 ? product.osOptions.some(o => o.stock > 0) : true),
+      showStockOut: product.showStockOut
+    },
+    ...product.variations.map(v => ({
+      id: v.linkedProductId,
+      label: v.label,
+      image: v.linkedProduct?.image || '',
+      inStock: v.linkedProduct ? (v.linkedProduct.colors?.length > 0 ? v.linkedProduct.colors.some(c => c.stock > 0) : (v.linkedProduct.osOptions?.length > 0 ? v.linkedProduct.osOptions.some(o => o.stock > 0) : true)) : true,
+      showStockOut: v.linkedProduct ? v.linkedProduct.showStockOut : true
+    }))
+  ] : []
+
+  const modelOptions = product.models?.length > 0 ? [
+    {
+      id: product.id,
+      label: product.modelLabel || 'Current',
+      image: product.image || (product.images && product.images[0]) || '',
+      inStock: product.colors?.length > 0 ? product.colors.some(c => c.stock > 0) : (product.osOptions?.length > 0 ? product.osOptions.some(o => o.stock > 0) : true),
+      showStockOut: product.showStockOut
+    },
+    ...product.models.map(m => ({
+      id: m.linkedProductId,
+      label: m.label,
+      image: m.linkedProduct?.image || '',
+      inStock: m.linkedProduct ? (m.linkedProduct.colors?.length > 0 ? m.linkedProduct.colors.some(c => c.stock > 0) : (m.linkedProduct.osOptions?.length > 0 ? m.linkedProduct.osOptions.some(o => o.stock > 0) : true)) : true,
+      showStockOut: m.linkedProduct ? m.linkedProduct.showStockOut : true
+    }))
+  ] : []
+
+  const colorOptions = product.colors?.map(c => ({
+    id: c.id,
+    color: c.color,
+    image: c.image,
+    price: c.price,
+    inStock: c.stock > 0,
+    showStockOut: product.showStockOut
+  })) || []
+
+  const osOptions = product.osOptions?.map(o => ({
+    id: o.id,
+    name: o.name,
+    image: o.image,
+    price: o.price,
+    inStock: o.stock > 0,
+    showStockOut: product.showStockOut
+  })) || []
+
+  const handleColorSelect = (opt) => {
+    setSelectedColor(opt)
+    setSelectedImageIndex(0)
+    markManualChange()
+  }
+
+  const handleOSSelect = (opt) => {
+    setSelectedOS(opt)
+    markManualChange()
+  }
+
+  const handleVariationSelect = (opt) => {
+    if (opt.id !== product.id) {
+      navigate(`/product/${opt.id}`)
+    }
+  }
 
   const formatReviewDate = (value) => {
     if (value == null || value === '') return ''
@@ -411,6 +643,29 @@ const ProductDetail = () => {
                 </div>
               )}
 
+              {/* Pricing Display */}
+              {activePrice !== null && activePrice !== undefined && (
+                <div className="flex items-baseline gap-3 mb-6">
+                  {product.discount > 0 ? (
+                    <>
+                      <span className="text-2xl font-bold text-[#B87333]">
+                        AED {((activePrice * (100 - product.discount)) / 100).toFixed(2)}
+                      </span>
+                      <span className="text-sm text-gray-500 line-through">
+                        AED {activePrice.toFixed(2)}
+                      </span>
+                      <span className="text-xs font-semibold text-red-600 bg-red-100 px-2 py-0.5 rounded">
+                        {product.discount}% OFF
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-2xl font-bold text-gray-900">
+                      AED {activePrice.toFixed(2)}
+                    </span>
+                  )}
+                </div>
+              )}
+
               {product.tagline && (
                 <p className="text-[1rem] text-gray-600 mb-6">
                   {product.tagline}
@@ -438,14 +693,24 @@ const ProductDetail = () => {
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-8">
                 {!isComingSoon && (
-                  <a
-                    href={product.ctaLink || 'https://www.crownexcel.ae/'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors text-center inline-block"
-                  >
-                    {t('common.buyNow')}
-                  </a>
+                  cannotPurchase ? (
+                    <button
+                      type="button"
+                      disabled
+                      className="flex-1 rounded-md bg-gray-100 border border-gray-200 text-gray-400 px-8 py-4 text-base font-semibold text-center cursor-not-allowed"
+                    >
+                      {!product.canPurchase ? t('common.notAvailable') || 'Not Available' : t('common.outOfStock') || 'Out of Stock'}
+                    </button>
+                  ) : (
+                    <a
+                      href={product.ctaLink || 'https://www.crownexcel.ae/'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 rounded-md bg-[#3b82f6] px-8 py-4 text-base font-semibold text-white shadow-sm hover:bg-[#a855f7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b82f6] transition-colors text-center inline-block"
+                    >
+                      {t('common.buyNow')}
+                    </a>
+                  )
                 )}
                 <button
                   type="button"
@@ -455,6 +720,48 @@ const ProductDetail = () => {
                   {t('common.inStore')}
                 </button>
               </div>
+
+              {/* Variation Selection Groups */}
+              {(variationOptions.length > 0 || modelOptions.length > 0 || colorOptions.length > 0 || osOptions.length > 0) && (
+                <div className="space-y-6 mb-8 border-t border-b border-gray-100 py-6">
+                  {variationOptions.length > 0 &&
+                    renderOptionGroup(
+                      (t('common.variation') || 'Variation') + ': ' + (product.variationLabel || ''),
+                      variationOptions,
+                      product.id,
+                      handleVariationSelect,
+                      product.variationLayout || 'BUTTONS'
+                    )}
+                  {modelOptions.length > 0 &&
+                    renderOptionGroup(
+                      (t('common.model') || 'Model') + ': ' + (product.modelLabel || ''),
+                      modelOptions,
+                      product.id,
+                      handleVariationSelect,
+                      product.modelLayout || 'BUTTONS'
+                    )}
+                  {colorOptions.length > 0 &&
+                    renderOptionGroup(
+                      (t('common.color') || 'Color') + ': ' + (selectedColor?.color || ''),
+                      colorOptions,
+                      selectedColor?.id,
+                      handleColorSelect,
+                      product.colorLayout || 'CARDS',
+                      true,
+                      false
+                    )}
+                  {osOptions.length > 0 &&
+                    renderOptionGroup(
+                      (t('common.os') || 'Operating System') + ': ' + (selectedOS?.name || ''),
+                      osOptions,
+                      selectedOS?.id,
+                      handleOSSelect,
+                      product.osLayout || 'BUTTONS',
+                      false,
+                      true
+                    )}
+                </div>
+              )}
             </div>
           </div>
 

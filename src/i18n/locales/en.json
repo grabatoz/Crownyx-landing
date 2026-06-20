@@ -59,6 +59,10 @@
     "twitter": "Twitter",
     "premium": "Premium",
     "productViewAlt": "{{name}} view {{num}}",
+    "variation": "Variation",
+    "model": "Model",
+    "color": "Color",
+    "os": "Operating System",
     "days": {
       "monday": "Monday",
       "tuesday": "Tuesday",

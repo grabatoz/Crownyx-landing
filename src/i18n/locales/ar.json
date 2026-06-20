@@ -59,6 +59,10 @@
     "twitter": "تويتر",
     "premium": "مميز",
     "productViewAlt": "{{name}} عرض {{num}}",
+    "variation": "النوع",
+    "model": "الموديل",
+    "color": "اللون",
+    "os": "نظام التشغيل",
     "days": {
       "monday": "الإثنين",
       "tuesday": "الثلاثاء",

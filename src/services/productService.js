@@ -132,6 +132,53 @@ export function normalizeProduct(raw) {
     status: raw.status || 'PUBLISHED',
     rating: raw.rating ? Number.parseFloat(raw.rating) : null,
     totalReviews: raw.totalReviews || raw._count?.reviews || 0,
+    canPurchase: raw.canPurchase !== false,
+    showStockOut: raw.showStockOut !== false,
+    hideFromShop: !!raw.hideFromShop,
+    variationLabel: raw.variationLabel || '',
+    variationLayout: raw.variationLayout || 'BUTTONS',
+    modelLabel: raw.modelLabel || '',
+    modelLayout: raw.modelLayout || 'BUTTONS',
+    colorLayout: raw.colorLayout || 'CARDS',
+    osLayout: raw.osLayout || 'BUTTONS',
+    variations: Array.isArray(raw.variations) ? raw.variations.map(v => {
+      if (!v) return null;
+      return {
+        id: v.id,
+        label: v.label,
+        linkedProductId: v.linkedProductId,
+        linkedProduct: v.linkedProduct ? normalizeProduct(v.linkedProduct) : null
+      };
+    }).filter(Boolean) : [],
+    models: Array.isArray(raw.models) ? raw.models.map(m => {
+      if (!m) return null;
+      return {
+        id: m.id,
+        label: m.label,
+        linkedProductId: m.linkedProductId,
+        linkedProduct: m.linkedProduct ? normalizeProduct(m.linkedProduct) : null
+      };
+    }).filter(Boolean) : [],
+    colors: Array.isArray(raw.colors) ? raw.colors.map(c => {
+      if (!c) return null;
+      return {
+        id: c.id,
+        color: c.color,
+        image: c.image || null,
+        price: c.price != null ? Number(c.price) : null,
+        stock: c.stock ?? 0
+      };
+    }).filter(Boolean) : [],
+    osOptions: Array.isArray(raw.osOptions) ? raw.osOptions.map(o => {
+      if (!o) return null;
+      return {
+        id: o.id,
+        name: o.name,
+        image: o.image || null,
+        price: o.price != null ? Number(o.price) : null,
+        stock: o.stock ?? 0
+      };
+    }).filter(Boolean) : [],
     // Detail-only fields (present on GET /products/:id)
     attributes: Array.isArray(raw.attributes) ? raw.attributes : [],
     specifications: Array.isArray(raw.specifications)
