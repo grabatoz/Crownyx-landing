@@ -4,6 +4,7 @@ import AbstractBackground from './AbstractBackground'
 import { useScrollAnimation } from '../hooks/useScrollAnimation'
 import amazonLogo from '../assets/images/amazon-logo.png'
 import noonLogo from '../assets/images/noon-logo.png'
+import microlessLogo from '../assets/images/microless-logo.svg'
 
 const PARTNERS = [
   {
@@ -17,6 +18,12 @@ const PARTNERS = [
     name: 'Noon',
     href: 'https://www.noon.com/uae-en/crownyx/',
     logo: noonLogo,
+  },
+  {
+    id: 'microless',
+    name: 'Microless',
+    href: 'https://uae.microless.com/seller/Al%20Jasara%20Computers%20Trading%20LLC/',
+    logo: microlessLogo,
   },
 ]
 
