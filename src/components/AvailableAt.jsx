@@ -10,19 +10,19 @@ const PARTNERS = [
   {
     id: 'amazon',
     name: 'Amazon',
-    href: 'https://www.amazon.ae/s?k=CROWNYX&ref=bl_dp_s_web_0',
+    href: 'https://www.amazon.ae/stores/CROWNYX/page/D39BB82E-DD09-42C5-BB73-C9822545CE83?lp_asin=B0GZW6LXXC&ref_=ast_bln',
     logo: amazonLogo,
   },
   {
     id: 'noon',
     name: 'Noon',
-    href: 'https://www.noon.com/uae-en/crownyx/',
+    href: 'https://www.noon.com/uae-en/~crownyx/',
     logo: noonLogo,
   },
   {
     id: 'microless',
     name: 'Microless',
-    href: 'https://uae.microless.com/seller/Al%20Jasara%20Computers%20Trading%20LLC/',
+    href: 'https://uae.microless.com/search/?query=CROWNYX',
     logo: microlessLogo,
   },
 ]
