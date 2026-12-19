@@ -37,7 +37,7 @@ const BackToTop = () => {
       {isVisible && !isMenuOpen && (
         <button
           onClick={scrollToTop}
-          className={`fixed bottom-8 z-50 p-4 rounded-full bg-[#3b82f6] text-white shadow-lg hover:bg-[#a855f7] focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:ring-offset-2 transition-all duration-300 hover:scale-110 active:scale-95 group ${
+          className={`fixed bottom-28 z-50 p-4 rounded-full bg-[#3b82f6] text-white shadow-lg hover:bg-[#a855f7] focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:ring-offset-2 transition-all duration-300 hover:scale-110 active:scale-95 group ${
             isRTL ? 'left-8' : 'right-8'
           }`}
           aria-label={t('common.backToTop')}
