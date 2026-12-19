@@ -200,3 +200,27 @@
     width: 100%;
   }
 }
+
+/* Christmas lights garland in the header */
+.christmas-bulb {
+  animation: christmas-twinkle 1.6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes christmas-twinkle {
+  from {
+    opacity: 0.72;
+    filter: drop-shadow(0 0 2px currentColor) brightness(0.92);
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px currentColor) brightness(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+  }
+}
