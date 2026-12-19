@@ -202,24 +202,39 @@
 }
 
 /* Christmas lights garland in the header */
+.christmas-garland {
+  animation: christmas-sway 7s ease-in-out infinite alternate;
+  transform-origin: 50% 0;
+}
+
+@keyframes christmas-sway {
+  from {
+    transform: rotate(-0.35deg);
+  }
+  to {
+    transform: rotate(0.35deg);
+  }
+}
+
 .christmas-bulb {
-  animation: christmas-twinkle 1.6s ease-in-out infinite alternate;
+  animation: christmas-twinkle 1.5s ease-in-out infinite alternate;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 @keyframes christmas-twinkle {
   from {
-    opacity: 0.72;
-    filter: drop-shadow(0 0 2px currentColor) brightness(0.92);
+    opacity: 0.68;
+    filter: drop-shadow(0 0 3px currentColor) brightness(0.9);
   }
   to {
     opacity: 1;
-    filter: drop-shadow(0 0 7px currentColor) brightness(1.18);
+    filter: drop-shadow(0 0 11px currentColor) brightness(1.25);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .christmas-garland,
   .christmas-bulb {
     animation: none;
   }
