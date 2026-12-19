@@ -8,6 +8,7 @@ import { useCatalogue } from '../contexts/CatalogueContext'
 import { useMenu } from '../contexts/MenuContext'
 import logoImage from '../assets/images/crownyx.png'
 import { resolveLogoUrl } from '../services/brandingService'
+import ChristmasLights from './ChristmasLights'
 
 /** Desktop = md and up (768px) */
 function useIsDesktop() {
@@ -293,7 +294,8 @@ const Header = () => {
         onMouseEnter={() => isDesktop && setIsNavHovered(true)}
         onMouseLeave={() => isDesktop && setIsNavHovered(false)}
       >
-        <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <ChristmasLights />
+        <nav className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 sm:h-32 items-center justify-between gap-4">
             <div className="flex flex-1 min-w-0 items-center justify-start">
               <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="block md:hidden">
