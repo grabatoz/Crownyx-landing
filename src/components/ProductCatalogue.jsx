@@ -27,14 +27,14 @@ const ProductCatalogue = () => {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 z-10">
         {/* Section Header */}
-        <div className="mx-auto max-w-2xl text-center mb-16">
+        <div className="mx-auto max-w-3xl text-center mb-16">
           <h2
             ref={headerRef}
-            className={`text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl ${isHeaderVisible ? 'animate-fadeInRight' : 'opacity-0'}`}
+            className={`text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl ${isHeaderVisible ? 'animate-fadeInRight' : 'opacity-0'}`}
           >
             {t('catalogue.sectionTitle')}
           </h2>
-          <p className="mt-4 text-lg text-gray-600">
+          <p className="mt-4 text-base text-gray-600 sm:text-lg">
             {t('catalogue.sectionSubtitle')}
           </p>
         </div>
